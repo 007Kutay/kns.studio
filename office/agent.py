@@ -48,6 +48,11 @@ class Agent:
         self.modeller: list[str] = [ana_model] + list(override.get("fallback", cfg.get("fallback", [])))
         self.onay_gerekenler: set[str] = set(cfg.get("needs_approval", []))
         self.gunluk_butce: float | None = cfg.get("budget_usd_per_day")
+        self.sadece_yerel: bool = bool(override.get("sadece_yerel", cfg.get("sadece_yerel", False)))
+        self.tetikleyiciler: list = cfg.get("triggers", []) or []
+        self.ornekler: list[str] = cfg.get("ornekler", []) or []
+        self.cfg = cfg
+        self.klasor = klasor
         self.prompt: str = (klasor / "prompt.md").read_text(encoding="utf-8")
 
         self.tools: dict = {}
@@ -67,6 +72,8 @@ class Agent:
         return self.prompt + "\n" + ORTAK_KURALLAR.format(simdi=ctx.now.strftime("%Y-%m-%d %A %H:%M"), tercihler=t)
 
     def _butce_doldu(self, ctx: Context) -> bool:
+        if self.sadece_yerel:
+            return True
         if ctx.mem.bu_ay_harcanan() >= ctx.aylik_butce:
             return True
         return self.gunluk_butce is not None and ctx.mem.bugun_harcanan(self.ad) >= self.gunluk_butce

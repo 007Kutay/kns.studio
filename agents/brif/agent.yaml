@@ -1,0 +1,19 @@
+name: brif
+role: "Haftalık 1 sayfalık \"CEO brifingi\" ve günlük özet hazırlar: haftanın 3 önceliği, sınavlar, vardiyalar, toplantılar, riskler (çakışmalar, yaklaşan son tarihler), tutulmamış sözler, cevap bekleyen mailler. Brifingi dosyaya kaydeder."
+entegrasyon: "SQLite takvim, hatırlatıcı, başvuru, çalışma planı · posta kutuları · brifing yerel dosyaya"
+model: groq/openai/gpt-oss-20b             # hızlı ve ücretsiz; özetleme için yeterli
+fallback:
+  - gemini/gemini-3.5-flash-lite
+  - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+tools: [hafta_ozeti, bekleyen_isler, gonderilen_sozler, okunmamis_mailler, brif_kaydet, hava_durumu]
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.02
+triggers:
+  - cron: "0 8 * * 1"
+    gorev: "Bu haftanın 1 sayfalık CEO brifingini hazırla (3 öncelik, takvim, riskler, kaçan sözler, cevap bekleyen mailler) ve brif_kaydet ile kaydet."
+ornekler:
+  - "Bu haftanın brifingini hazırla"
+  - "Bu hafta en riskli 3 şey ne?"
+  - "Tutmadığım sözler ve cevap bekleyen mailler neler?"

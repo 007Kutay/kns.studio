@@ -74,7 +74,57 @@ CREATE TABLE IF NOT EXISTS taslaklar (
     durum TEXT DEFAULT 'taslak',
     zaman TEXT
 );
+CREATE TABLE IF NOT EXISTS calisma_plani (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ders TEXT,
+    konu TEXT,
+    baslangic TEXT,
+    bitis TEXT,
+    etkinlik_id TEXT,
+    durum TEXT DEFAULT 'planlandi'
+);
+CREATE TABLE IF NOT EXISTS basvurular (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ilan_id TEXT,
+    baslik TEXT,
+    firma TEXT,
+    durum TEXT,
+    son_basvuru TEXT,
+    eksik_belgeler TEXT,
+    notlar TEXT,
+    zaman TEXT
+);
+CREATE TABLE IF NOT EXISTS bildirimler (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ajan TEXT,
+    tetikleyici TEXT,
+    metin TEXT,
+    zaman TEXT,
+    okundu INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS gorulenler (
+    tip TEXT,
+    anahtar TEXT,
+    zaman TEXT,
+    PRIMARY KEY (tip, anahtar)
+);
+CREATE TABLE IF NOT EXISTS mail_durum (
+    mail_id TEXT PRIMARY KEY,
+    okundu INTEGER,
+    silindi INTEGER DEFAULT 0,
+    zaman TEXT
+);
+CREATE TABLE IF NOT EXISTS takip_konulari (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    konu TEXT UNIQUE,
+    eklenme TEXT
+);
 """
+
+MIGRASYONLAR = [
+    "ALTER TABLE taslaklar ADD COLUMN kalite TEXT",
+    "ALTER TABLE taslaklar ADD COLUMN kalite_notu TEXT",
+]
 
 
 def _ts() -> str:
@@ -87,6 +137,11 @@ class Memory:
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        for sql in MIGRASYONLAR:  # eski veritabanlarına yeni sütunları ekle
+            try:
+                self.db.execute(sql)
+            except sqlite3.OperationalError:
+                pass
         self.db.commit()
 
     # --- görevler -------------------------------------------------------
@@ -150,6 +205,32 @@ class Memory:
         cur = self.db.execute("INSERT INTO tercihler (metin, eklenme) VALUES (?,?)", (metin, _ts()))
         self.db.commit()
         return cur.lastrowid
+
+    # --- proaktif: bildirimler ve görülen olaylar -------------------------
+    def bildirim_ekle(self, ajan: str, tetikleyici: str, metin: str) -> int:
+        cur = self.db.execute(
+            "INSERT INTO bildirimler (ajan, tetikleyici, metin, zaman) VALUES (?,?,?,?)",
+            (ajan, tetikleyici, metin, _ts()),
+        )
+        self.db.commit()
+        return cur.lastrowid
+
+    def goruldu_mu(self, tip: str, anahtar: str) -> bool:
+        return self.db.execute("SELECT 1 FROM gorulenler WHERE tip=? AND anahtar=?", (tip, anahtar)).fetchone() is not None
+
+    def goruldu(self, tip: str, anahtar: str):
+        self.db.execute("INSERT OR IGNORE INTO gorulenler VALUES (?,?,?)", (tip, anahtar, _ts()))
+        self.db.commit()
+
+    def basvurulari_yukle(self, basvurular_json: Path):
+        if self.db.execute("SELECT COUNT(*) FROM basvurular").fetchone()[0] > 0 or not basvurular_json.exists():
+            return
+        for b in json.loads(basvurular_json.read_text(encoding="utf-8")).get("basvurular", []):
+            self.db.execute(
+                "INSERT INTO basvurular (ilan_id, baslik, firma, durum, notlar, zaman) VALUES (?,?,?,?,?,?)",
+                (b["ilan_id"], b["baslik"], b["firma"], b["durum"], b.get("not", ""), b.get("tarih", _ts())),
+            )
+        self.db.commit()
 
     # --- takvim (sentetik takvim ilk açılışta yüklenir) -------------------
     def takvim_yukle(self, calendar_json: Path):

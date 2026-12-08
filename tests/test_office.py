@@ -61,19 +61,23 @@ def test_selin_son3_murat_haric(ofis, monkeypatch):
         _tc(3, "taslak_yaz", kime=["selin.arslan@ornek.com", "ece.yildiz@ornek.com", "burak.sahin@ornek.com"],
             konu="Toplantı", govde="Toplantı kayarsa haber veririm."),
         "Özet hazır, taslak kaydedildi.",
+    ], "kalite denetçisisin": [
+        _tc(1, "taslak_kontrol", taslak_id=1),
+        _tc(2, "kalite_karari", taslak_id=1, karar="onaylandi", **{"not": "Murat yok, alıcılar doğru."}),
+        "Taslak 1 onaylandı.",
     ]})
     monkeypatch.setattr(llm.litellm, "completion", sahte)
     cfg, mem, ajanlar, sek, yeni_ctx = ofis()
     ctx = yeni_ctx()
     s = sek.handle("Selin'in son 3 mailini özetle...", ctx)
 
-    assert s.cagrilan_ajanlar == ["mail"]
+    assert s.cagrilan_ajanlar == ["mail", "kalite"]      # kalite otomatik devreye girdi
     # mail_ara gerçekten son 3 Selin mailini döndürdü mü?
     sonuc = ajanlar["mail"].tools["mail_ara"](ctx, kimden="selin", limit=3)
     assert [m["id"] for m in sonuc["mailler"]] == ["m028", "m021", "m012"]
     # taslakta Murat yok, gönderilmedi
-    t = mem.db.execute("SELECT kime, durum FROM taslaklar").fetchone()
-    assert "murat" not in t["kime"] and t["durum"] == "taslak"
+    t = mem.db.execute("SELECT kime, durum, kalite FROM taslaklar").fetchone()
+    assert "murat" not in t["kime"] and t["durum"] == "taslak" and t["kalite"] == "onaylandi"
     # fallback: Gemini anahtarı yok -> hiç çağrılmadı
     assert not any(m.startswith("gemini/") for m in sahte.cagrilar)
     # trace yazıldı
@@ -125,8 +129,12 @@ def test_cok_ajanli_birlestirir(ofis, monkeypatch):
 
 def test_bugunku_mailler_tek_cagri(ofis):
     *_, ajanlar, sek, yeni_ctx = ofis()
-    r = ajanlar["mail"].tools["mail_ara"](yeni_ctx(), tarih="2026-12-07", govde_ekle=True)
-    assert r["toplam_eslesen"] == 13 and len(r["mailler"]) == 13 and "govde" in r["mailler"][0]
+    ctx = yeni_ctx()
+    r = ajanlar["mail"].tools["mail_ara"](ctx, tarih="2026-12-07", govde_ekle=True)
+    assert r["toplam_eslesen"] == 14 and "govde" in r["mailler"][0]          # 13 kişisel/okul + 1 iş
+    assert ajanlar["mail"].tools["mail_ara"](ctx, hesap="is", tarih="2026-12-07")["toplam_eslesen"] == 1
+    okul = ajanlar["mail"].tools["mail_ara"](ctx, hesap="okul", limit=50)["mailler"]
+    assert okul and all("uni.ornek.edu.tr" in (m["kimden"] + " ".join(m["kime"])) for m in okul)
 
 
 def test_adim_siniri_son_cevap(ofis, monkeypatch):

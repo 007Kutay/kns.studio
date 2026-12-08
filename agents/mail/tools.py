@@ -1,53 +1,54 @@
-"""Mail tool'ları. Sentetik modda data/synthetic/inbox.json ve people.json okunur;
-taslaklar SQLite'a yazılır. Gerçek entegrasyon (IMAP/Gmail MCP) Task 02-03'te eklenecek."""
+"""Mail tool'ları. Sentetik modda üç hesap vardır:
+- kisisel: data/synthetic/inbox.json içindeki okul dışı mailler
+- okul:    aynı dosyadaki üniversite alan adlı mailler
+- is:      data/synthetic/is_inbox.json
+Taslaklar SQLite'a yazılır. Gerçek IMAP/Gmail bağlantısı Task 03'te MCP ile eklenecek."""
 from __future__ import annotations
 
 import json
-from datetime import datetime
 
+from office.ortak import kisiler, mailler
 from office.tools import tool
 
 
-def _mailler(ctx):
-    mailler = ctx.json_oku("inbox.json") or []
-    # "şimdi"den sonraki mailler henüz gelmemiş sayılır
-    return [m for m in mailler if datetime.fromisoformat(m["tarih"]) <= ctx.now]
-
-
 def _ozet(m):
-    return {"id": m["id"], "klasor": m["klasor"], "tarih": m["tarih"], "kimden": m["kimden"],
-            "kime": m["kime"], "konu": m["konu"], "okundu": m.get("okundu", True), "ekler": m.get("ekler", [])}
+    return {"id": m["id"], "hesap": m["hesap"], "klasor": m["klasor"], "etiket": m.get("etiket", ""), "tarih": m["tarih"],
+            "kimden": m["kimden"], "kime": m["kime"], "konu": m["konu"], "okundu": m.get("okundu", True), "ekler": m.get("ekler", [])}
 
 
 @tool(
     "Mailleri arar ve EN YENİDEN EN ESKİYE sıralı liste döndürür. Birden çok maili özetlemek için "
     "govde_ekle=true kullan; mailleri tek tek mail_oku ile açma.",
     {
+        "hesap": ("string", "kisisel | okul | is | hepsi (varsayılan hepsi). 'iş mailim' = is, 'okul mailim' = okul"),
         "sorgu": ("string", "konu veya gövdede aranacak kelime (boş = hepsi)"),
         "kimden": ("string", "gönderen adı ya da adresinin bir parçası (ör. 'selin')"),
-        "klasor": ("string", "inbox, sent ya da hepsi"),
-        "tarih": ("string", "yalnız bu günün mailleri, YYYY-MM-DD (ör. 'bugün' için şu anki tarih)"),
+        "klasor": ("string", "inbox, sent ya da hepsi (varsayılan inbox)"),
+        "tarih": ("string", "yalnız bu günün mailleri, YYYY-MM-DD"),
+        "etiket": ("string", "klasör/etiket: tanitim | bulten | bildirim (boş = hepsi). 'Tanıtımlar klasörü' = tanitim"),
         "sadece_okunmamis": ("boolean", "yalnız okunmamışlar"),
         "govde_ekle": ("boolean", "her mailin gövdesinin ilk 500 karakterini de ekle"),
         "limit": ("integer", "en fazla kaç mail (varsayılan 20)"),
     },
 )
-def mail_ara(ctx, sorgu: str = "", kimden: str = "", klasor: str = "inbox", tarih: str = "",
+def mail_ara(ctx, hesap: str = "hepsi", sorgu: str = "", kimden: str = "", klasor: str = "inbox", tarih: str = "", etiket: str = "",
              sadece_okunmamis: bool = False, govde_ekle: bool = False, limit: int = 20):
-    kisiler = {k["email"]: k["ad"] for k in (ctx.json_oku("people.json") or {}).get("kisiler", [])}
+    adlar = {k["email"]: k["ad"] for k in kisiler(ctx).get("kisiler", [])}
     sonuc = []
-    for m in _mailler(ctx):
+    for m in mailler(ctx, hesap):
         if klasor != "hepsi" and m["klasor"] != klasor:
             continue
         if sadece_okunmamis and m.get("okundu", True):
             continue
         if kimden:
             k = kimden.lower()
-            if k not in m["kimden"].lower() and k not in kisiler.get(m["kimden"], "").lower():
+            if k not in m["kimden"].lower() and k not in adlar.get(m["kimden"], "").lower():
                 continue
         if sorgu and sorgu.lower() not in (m["konu"] + " " + m["govde"]).lower():
             continue
         if tarih and not m["tarih"].startswith(tarih.strip()[:10]):
+            continue
+        if etiket and m.get("etiket", "") != etiket.strip().lower():
             continue
         sonuc.append(m)
     sonuc.sort(key=lambda m: m["tarih"], reverse=True)
@@ -60,9 +61,9 @@ def mail_ara(ctx, sorgu: str = "", kimden: str = "", klasor: str = "inbox", tari
     return {"toplam_eslesen": len(sonuc), "mailler": liste}
 
 
-@tool("Bir mailin tamamını okur.", {"mail_id": ("string", "ör. m028")}, required=["mail_id"])
+@tool("Bir mailin tamamını okur.", {"mail_id": ("string", "ör. m028 ya da i003")}, required=["mail_id"])
 def mail_oku(ctx, mail_id: str):
-    for m in _mailler(ctx):
+    for m in mailler(ctx, "hepsi"):
         if m["id"] == mail_id:
             return m
     return {"hata": f"{mail_id} bulunamadı"}
@@ -74,7 +75,7 @@ def mail_oku(ctx, mail_id: str):
     required=["ad"],
 )
 def kisi_bul(ctx, ad: str):
-    p = ctx.json_oku("people.json") or {}
+    p = kisiler(ctx)
     a = ad.lower().strip()
     gruplar = p.get("gruplar", {})
     if a in gruplar:
@@ -85,7 +86,7 @@ def kisi_bul(ctx, ad: str):
 
 
 @tool(
-    "Mail TASLAĞI kaydeder (göndermez). Alıcılar e-posta adresi olmalı.",
+    "Mail TASLAĞI kaydeder (göndermez). Alıcılar e-posta adresi olmalı. Kalite ajanı taslakları otomatik denetler.",
     {
         "kime": ("array", "alıcı e-posta adresleri"),
         "konu": ("string", "konu satırı"),
@@ -104,7 +105,7 @@ def taslak_yaz(ctx, kime: list, konu: str, govde: str, cc: list | None = None, y
     return {"taslak_id": cur.lastrowid, "durum": "taslak kaydedildi, GÖNDERİLMEDİ"}
 
 
-@tool("Kayıtlı taslakları listeler.", {"limit": ("integer", "en fazla kaç taslak")})
+@tool("Kayıtlı taslakları listeler (kalite denetimi sonucuyla).", {"limit": ("integer", "en fazla kaç taslak")})
 def taslaklari_listele(ctx, limit: int = 10):
     rows = ctx.mem.db.execute("SELECT * FROM taslaklar ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
     return {"taslaklar": [dict(r) for r in rows]}
@@ -119,7 +120,42 @@ def mail_gonder(ctx, taslak_id: int):
     row = ctx.mem.db.execute("SELECT * FROM taslaklar WHERE id=?", (taslak_id,)).fetchone()
     if not row:
         return {"hata": "taslak yok"}
+    if row["kalite"] == "reddedildi":
+        return {"hata": "Kalite denetimi bu taslağı reddetti, önce düzelt.", "kalite_notu": row["kalite_notu"]}
     # Sentetik mod: gerçekten gönderilmez, yalnız durum değişir.
     ctx.mem.db.execute("UPDATE taslaklar SET durum='gonderildi' WHERE id=?", (taslak_id,))
     ctx.mem.db.commit()
     return {"durum": "gönderildi (sentetik mod)", "taslak_id": taslak_id}
+
+
+@tool(
+    "Mailleri OKUNDU (ya da okunmadı) işaretler. Geri alınabilir, onay gerekmez.",
+    {"mail_idler": ("array", "işaretlenecek mail id'leri; boş + hepsi=true ise tüm okunmamışlar"),
+     "hepsi": ("boolean", "tüm okunmamış gelen mailleri işaretle"), "hesap": ("string", "hepsi=true ile: kisisel | okul | is | hepsi"),
+     "okundu": ("boolean", "true = okundu (varsayılan), false = okunmadı")},
+)
+def mail_okundu_yap(ctx, mail_idler: list | None = None, hepsi: bool = False, hesap: str = "hepsi", okundu: bool = True):
+    hedef = list(mail_idler or [])
+    if hepsi or not hedef:
+        hedef = [m["id"] for m in mailler(ctx, hesap) if m["klasor"] == "inbox" and m.get("okundu", True) != okundu]
+    for mid in hedef:
+        ctx.mem.db.execute(
+            "INSERT INTO mail_durum (mail_id, okundu, zaman) VALUES (?, ?, datetime('now')) "
+            "ON CONFLICT(mail_id) DO UPDATE SET okundu=excluded.okundu, zaman=excluded.zaman", (mid, int(okundu)))
+    ctx.mem.db.commit()
+    return {"isaretlenen": len(hedef), "mail_idler": hedef, "okundu": okundu}
+
+
+@tool(
+    "TEK bir maili siler. Geri alınamaz; insan onayı gerekir. Toplu silme yapılmaz: her mail için ayrı onay.",
+    {"mail_id": ("string", "silinecek mailin id'si")},
+    required=["mail_id"],
+)
+def mail_sil(ctx, mail_id: str):
+    if not any(m["id"] == mail_id for m in mailler(ctx, "hepsi")):
+        return {"hata": f"{mail_id} bulunamadı"}
+    ctx.mem.db.execute(
+        "INSERT INTO mail_durum (mail_id, silindi, zaman) VALUES (?, 1, datetime('now')) "
+        "ON CONFLICT(mail_id) DO UPDATE SET silindi=1, zaman=excluded.zaman", (mail_id,))
+    ctx.mem.db.commit()
+    return {"silindi": mail_id}

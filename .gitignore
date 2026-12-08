@@ -4,6 +4,7 @@
 !.env.example
 
 # Çalışma zamanı verisi
+output/
 memory/*.db
 memory/*.db-*
 

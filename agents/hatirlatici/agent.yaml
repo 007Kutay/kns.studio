@@ -1,5 +1,6 @@
 name: hatirlatici
-role: Hatırlatıcı kurar, listeler ve tamamlar; kullanıcının gönderdiği maillerdeki verip henüz tutmadığı sözleri ("Perşembe dönerim") bulur. Kalıcı tercihleri kaydeder.
+role: "Hatırlatıcı kurar, listeler ve tamamlar; kullanıcının gönderdiği maillerdeki verip henüz tutmadığı sözleri (\"Perşembe dönerim\") bulur. Kalıcı tercihleri kaydeder."
+entegrasyon: "SQLite hatırlatıcılar ve tercihler · gönderilen mailler"
 model: groq/qwen/qwen3.8-27b
 fallback:
   - gemini/gemini-3.5-flash-lite
@@ -9,4 +10,10 @@ mcp: []
 skills: []
 needs_approval: []
 budget_usd_per_day: 0.03
-triggers: []                 # Task 02: "cron: 0 9 * * *" -> günün hatırlatıcıları ve kaçan sözler
+triggers:
+  - cron: "0 9 * * *"
+    gorev: "Bugünün hatırlatıcılarını listele. Gönderilen maillerdeki sözlerden son tarihi bugün olan ya da geçmiş olanları bildir."
+ornekler:
+  - "Yarın 9'a hatırlatıcı kur: staj belgelerini Ali Bey'e gönder"
+  - "Verip tutmadığım sözler var mı?"
+  - "Pazartesi sabahları toplantı koyma, bunu hatırla"

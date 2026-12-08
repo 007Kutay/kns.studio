@@ -1,12 +1,19 @@
 name: mail
-role: Gelen kutusunu arar, okur, özetler ve önceliklendirir; cevap ve bilgilendirme taslakları yazar. Kişi ve grup (ör. "ekip") adreslerini bulur. Onaysız mail göndermez.
+role: "Kişisel, okul ve iş mail hesaplarını arar, okur, özetler ve önceliklendirir; cevap ve bilgilendirme taslakları yazar. Kişi ve grup (ör. \"ekip\") adreslerini bulur. Onaysız mail göndermez."
+entegrasyon: "Posta kutuları (sentetik: JSON; kişisel/okul/iş hesapları) · SQLite taslaklar · gerçek IMAP/Gmail MCP ile değiştirilebilir"
 model: groq/openai/gpt-oss-120b
 fallback:
   - gemini/gemini-3.5-flash-lite
   - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
-tools: [mail_ara, mail_oku, kisi_bul, taslak_yaz, taslaklari_listele, mail_gonder]
+tools: [mail_ara, mail_oku, kisi_bul, taslak_yaz, taslaklari_listele, mail_gonder, mail_okundu_yap, mail_sil]
 mcp: []                      # Task 03: gmail / IMAP
 skills: []                   # Task 03: mail-uslubu, oncelik-puani
-needs_approval: [mail_gonder]
+needs_approval: [mail_gonder, mail_sil]
 budget_usd_per_day: 0.05
-triggers: []                 # Task 02: ["cron: 0 8 * * *", "event: new_mail"]
+triggers:
+  - cron: "0 8 * * *"
+    gorev: "Dünden bu yana gelen okunmamış mailleri hesap hesap önceliklendir; cevap bekleyenleri ve son tarihleri listele."
+ornekler:
+  - "Selin'in son 3 mailini özetle"
+  - "İş mailimdeki son mailler ne hakkında, kısaca anlat"
+  - "Ekibe Perşembe toplantısının kayabileceğini bildiren bir taslak yaz ama Murat'a değil"

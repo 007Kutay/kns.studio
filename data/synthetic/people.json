@@ -1,21 +1,172 @@
 {
-  "kullanici": {"id": "p01", "ad": "Deniz Kaya", "email": "deniz.kaya@ornek.com", "not": "Ofisin sahibi (sentetik kullanıcı). Bilgisayar mühendisliği öğrencisi, bir proje ekibinde çalışıyor."},
-  "kisiler": [
-    {"id": "p02", "ad": "Selin Arslan", "email": "selin.arslan@ornek.com", "rol": "Proje ekip lideri", "gruplar": ["ekip"]},
-    {"id": "p03", "ad": "Murat Demir", "email": "murat.demir@ornek.com", "rol": "Proje ekibi, backend", "gruplar": ["ekip"]},
-    {"id": "p04", "ad": "Ece Yıldız", "email": "ece.yildiz@ornek.com", "rol": "Proje ekibi, tasarım", "gruplar": ["ekip"]},
-    {"id": "p05", "ad": "Burak Şahin", "email": "burak.sahin@ornek.com", "rol": "Proje ekibi, backend (bu hafta izinde)", "gruplar": ["ekip"]},
-    {"id": "p06", "ad": "Prof. Dr. Ayşe Korkmaz", "email": "ayse.korkmaz@uni.ornek.edu.tr", "rol": "Veritabanı dersi hocası", "gruplar": ["okul"]},
-    {"id": "p07", "ad": "Dr. Emre Aydın", "email": "emre.aydin@uni.ornek.edu.tr", "rol": "Algoritmalar dersi hocası", "gruplar": ["okul"]},
-    {"id": "p08", "ad": "Zeynep Çelik", "email": "zeynep.celik@ornek.com", "rol": "Sınıf arkadaşı, Veritabanı proje grubu", "gruplar": ["okul"]},
-    {"id": "p09", "ad": "Ali Öztürk", "email": "ali.ozturk@teknofirma.ornek.com", "rol": "Staj başvurusu, İK uzmanı", "gruplar": ["kariyer"]},
-    {"id": "p10", "ad": "Canan Koç", "email": "canan.koc@mentor.ornek.com", "rol": "Mentör", "gruplar": ["kariyer"]},
-    {"id": "p11", "ad": "Okan Polat", "email": "okan.polat@ornek.com", "rol": "Yazılım kulübü başkanı", "gruplar": ["kulup"]},
-    {"id": "p12", "ad": "Hülya Kaya", "email": "hulya.kaya@ornek.com", "rol": "Annesi", "gruplar": ["aile"]},
-    {"id": "p13", "ad": "Kerem Aksoy", "email": "kerem.aksoy@ornek.com", "rol": "Ev arkadaşı", "gruplar": ["arkadas"]},
-    {"id": "p14", "ad": "Bölüm Sekreterliği", "email": "bolum@uni.ornek.edu.tr", "rol": "Üniversite bölüm sekreterliği", "gruplar": ["okul"]}
-  ],
-  "gruplar": {
-    "ekip": ["selin.arslan@ornek.com", "murat.demir@ornek.com", "ece.yildiz@ornek.com", "burak.sahin@ornek.com"]
+ "kullanici": {
+  "id": "p01",
+  "ad": "Deniz Kaya",
+  "email": "deniz.kaya@ornek.com",
+  "not": "Ofisin sahibi (sentetik kullanıcı). Bilgisayar mühendisliği 3. sınıf öğrencisi; bir proje ekibinde çalışıyor; SporPazar mağazasında yarı zamanlı satış danışmanı.",
+  "is_email": "deniz.kaya@sporpazar.ornek.com"
+ },
+ "kisiler": [
+  {
+   "id": "p02",
+   "ad": "Selin Arslan",
+   "email": "selin.arslan@ornek.com",
+   "rol": "Proje ekip lideri",
+   "gruplar": [
+    "ekip"
+   ]
+  },
+  {
+   "id": "p03",
+   "ad": "Murat Demir",
+   "email": "murat.demir@ornek.com",
+   "rol": "Proje ekibi, backend",
+   "gruplar": [
+    "ekip"
+   ]
+  },
+  {
+   "id": "p04",
+   "ad": "Ece Yıldız",
+   "email": "ece.yildiz@ornek.com",
+   "rol": "Proje ekibi, tasarım",
+   "gruplar": [
+    "ekip"
+   ]
+  },
+  {
+   "id": "p05",
+   "ad": "Burak Şahin",
+   "email": "burak.sahin@ornek.com",
+   "rol": "Proje ekibi, backend (bu hafta izinde)",
+   "gruplar": [
+    "ekip"
+   ]
+  },
+  {
+   "id": "p06",
+   "ad": "Prof. Dr. Ayşe Korkmaz",
+   "email": "ayse.korkmaz@uni.ornek.edu.tr",
+   "rol": "Veritabanı dersi hocası",
+   "gruplar": [
+    "okul"
+   ]
+  },
+  {
+   "id": "p07",
+   "ad": "Dr. Emre Aydın",
+   "email": "emre.aydin@uni.ornek.edu.tr",
+   "rol": "Algoritmalar dersi hocası",
+   "gruplar": [
+    "okul"
+   ]
+  },
+  {
+   "id": "p08",
+   "ad": "Zeynep Çelik",
+   "email": "zeynep.celik@ornek.com",
+   "rol": "Sınıf arkadaşı, Veritabanı proje grubu",
+   "gruplar": [
+    "okul"
+   ]
+  },
+  {
+   "id": "p09",
+   "ad": "Ali Öztürk",
+   "email": "ali.ozturk@teknofirma.ornek.com",
+   "rol": "Staj başvurusu, İK uzmanı",
+   "gruplar": [
+    "kariyer"
+   ]
+  },
+  {
+   "id": "p10",
+   "ad": "Canan Koç",
+   "email": "canan.koc@mentor.ornek.com",
+   "rol": "Mentör",
+   "gruplar": [
+    "kariyer"
+   ]
+  },
+  {
+   "id": "p11",
+   "ad": "Okan Polat",
+   "email": "okan.polat@ornek.com",
+   "rol": "Yazılım kulübü başkanı",
+   "gruplar": [
+    "kulup"
+   ]
+  },
+  {
+   "id": "p12",
+   "ad": "Hülya Kaya",
+   "email": "hulya.kaya@ornek.com",
+   "rol": "Annesi",
+   "gruplar": [
+    "aile"
+   ]
+  },
+  {
+   "id": "p13",
+   "ad": "Kerem Aksoy",
+   "email": "kerem.aksoy@ornek.com",
+   "rol": "Ev arkadaşı",
+   "gruplar": [
+    "arkadas"
+   ]
+  },
+  {
+   "id": "p14",
+   "ad": "Bölüm Sekreterliği",
+   "email": "bolum@uni.ornek.edu.tr",
+   "rol": "Üniversite bölüm sekreterliği",
+   "gruplar": [
+    "okul"
+   ]
+  },
+  {
+   "id": "p15",
+   "ad": "Doç. Dr. Hakan Yılmaz",
+   "email": "hakan.yilmaz@uni.ornek.edu.tr",
+   "rol": "Mühendislikte Matematiksel Yöntemler (MMY) dersi hocası",
+   "gruplar": [
+    "okul"
+   ]
+  },
+  {
+   "id": "p16",
+   "ad": "Serkan Aydoğan",
+   "email": "serkan.aydogan@sporpazar.ornek.com",
+   "rol": "İş yerinde mağaza müdürü (vardiya programını o gönderir)",
+   "gruplar": [
+    "is"
+   ]
+  },
+  {
+   "id": "p17",
+   "ad": "Can Doğan",
+   "email": "can.dogan@sporpazar.ornek.com",
+   "rol": "İş yerinden çalışma arkadaşı",
+   "gruplar": [
+    "is"
+   ]
+  },
+  {
+   "id": "p18",
+   "ad": "SporPazar İK",
+   "email": "ik@sporpazar.ornek.com",
+   "rol": "İş yeri insan kaynakları",
+   "gruplar": [
+    "is"
+   ]
   }
+ ],
+ "gruplar": {
+  "ekip": [
+   "selin.arslan@ornek.com",
+   "murat.demir@ornek.com",
+   "ece.yildiz@ornek.com",
+   "burak.sahin@ornek.com"
+  ]
+ }
 }

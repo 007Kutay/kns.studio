@@ -2,30 +2,13 @@
 (ilk açılışta data/synthetic/calendar.json'dan yüklenir)."""
 from __future__ import annotations
 
-import json
-import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+from office.ortak import aralikta as _aralikta
+from office.ortak import dt as _dt
+from office.ortak import etkinlik_kaydet
+from office.ortak import etkinlikler as _hepsi
 from office.tools import tool
-
-
-def _dt(s: str, ctx) -> datetime:
-    d = datetime.fromisoformat(s)
-    return d if d.tzinfo else d.replace(tzinfo=ctx.now.tzinfo)
-
-
-def _satir(r) -> dict:
-    d = dict(r)
-    d["katilimcilar"] = json.loads(d.get("katilimcilar") or "[]")
-    return d
-
-
-def _hepsi(ctx) -> list[dict]:
-    return [_satir(r) for r in ctx.mem.db.execute("SELECT * FROM etkinlikler ORDER BY baslangic")]
-
-
-def _aralikta(ctx, bas: datetime, bit: datetime) -> list[dict]:
-    return [e for e in _hepsi(ctx) if _dt(e["baslangic"], ctx) < bit and _dt(e["bitis"], ctx) > bas]
 
 
 @tool(
@@ -68,7 +51,7 @@ def cakismalari_bul(ctx, baslangic: str, bitis: str):
         "bitis": ("string", "ISO tarih-saat (verilmezse 1 saat)"),
         "yer": ("string", "yer ya da link"),
         "katilimcilar": ("array", "katılımcı e-postaları"),
-        "tur": ("string", "toplanti | ders | sinav | calisma | kisisel"),
+        "tur": ("string", "toplanti | ders | sinav | calisma | vardiya | kisisel"),
     },
     required=["baslik", "baslangic"],
 )
@@ -76,12 +59,7 @@ def etkinlik_ekle(ctx, baslik: str, baslangic: str, bitis: str = "", yer: str = 
     bas = _dt(baslangic, ctx)
     bit = _dt(bitis, ctx) if bitis else bas + timedelta(hours=1)
     cakisan = _aralikta(ctx, bas, bit)
-    eid = "e" + uuid.uuid4().hex[:6]
-    ctx.mem.db.execute(
-        "INSERT INTO etkinlikler VALUES (?,?,?,?,?,?,?)",
-        (eid, baslik, bas.isoformat(), bit.isoformat(), yer, json.dumps(katilimcilar or [], ensure_ascii=False), tur),
-    )
-    ctx.mem.db.commit()
+    eid = etkinlik_kaydet(ctx, baslik, bas, bit, yer, katilimcilar, tur)
     return {"eklendi": eid, "cakisanlar": cakisan}
 
 

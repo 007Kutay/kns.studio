@@ -1,0 +1,19 @@
+﻿name: kariyer
+role: "İş ve staj ilanlarını arar, kullanıcının profiline uyanları seçer, son başvuru tarihlerini ve eksik belgeleri takip eder, başvuruları kaydeder. Başvuruyu yalnız insan onayıyla yapar. İlan sayfalarını webden okuyabilir."
+entegrasyon: "İlan verisi (sentetik kariyer sitesi dışa aktarımı) · SQLite başvuru takibi · gerçek web sayfası okuma (httpx)"
+model: openrouter/google/gemma-4-31b-it:free     # ücretsiz; `kns --ping` ile doğrula
+fallback:
+  - gemini/gemini-3.5-flash-lite
+  - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+tools: [profil_oku, ilan_ara, ilan_detay, basvurulari_listele, basvuru_kaydet, basvur, web_sayfa_oku]
+mcp: []
+skills: []
+needs_approval: [basvur]
+budget_usd_per_day: 0.03
+triggers:
+  - cron: "0 9 * * *"
+    gorev: "Profilime uyan ve son başvurusuna 3 gün ya da daha az kalan ilanları, eksik belgelerimle birlikte bildir. Başvuru yapma."
+ornekler:
+  - "Bana uygun staj ilanlarını son başvuru tarihleriyle listele"
+  - "Son başvurusuna 1 gün kalan uygun ilanlara başvur"
+  - "Başvurularımın durumu ne, eksik belgem var mı?"

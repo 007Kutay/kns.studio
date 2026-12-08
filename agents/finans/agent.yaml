@@ -1,0 +1,22 @@
+name: finans
+role: "Maillerdeki abonelik, fatura, makbuz ve kart ekstrelerini tarar; harcamaları kategorilere ayırır ve toplamları KODLA hesaplar; kullanılmayan abonelikleri (maildeki kullanım bilgisine göre) bulur; yenileme tarihlerini bildirir. Ödeme yapmaz."
+entegrasyon: "Posta kutuları (kişisel/okul/iş) · toplamlar Python ile hesaplanır (Decimal) · rapor yerel dosyaya"
+model: gemini/gemini-3.5-flash-lite      # uzun mail listesi okuma; sayıları kod hesapladığı için hafif model yeterli
+fallback:
+  - groq/openai/gpt-oss-120b
+  - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+tools: [finans_mailleri, toplam_hesapla, finans_raporu_kaydet]
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.03
+triggers:
+  - cron: "0 9 1 * *"
+    gorev: "Geçen ayın harcamalarını kategorilere göre özetle, kullanılmayan abonelikleri ve bu ay yenilenecekleri bildir; finans_raporu_kaydet ile kaydet."
+  - event: yeni_mail
+    sorgu: yenilen
+    gorev: "Abonelik yenileme maili geldi: {olay}. Ne kadar, ne zaman yenileniyor, maillerde kullanım bilgisi var mı? Kısaca bildir."
+ornekler:
+  - "Aboneliklerimi ve aylık harcamamı kategorilere göre çıkar"
+  - "Kullanmadığım abonelikler hangileri?"
+  - "Bu ay yenilenecek ödemelerim neler?"

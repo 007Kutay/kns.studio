@@ -1,0 +1,19 @@
+﻿name: ders
+role: "PDF ders notlarını ve soru belgelerini okur (konu özeti, soru zorluk etiketi, mini test); sınav programını ve derslerin konu dağılımını okur; takvimdeki boşluklara konu ağırlığına göre aralıklı tekrar planı yerleştirir; kaçırılan blokları kalan günlere dağıtır; sınavları takvime işler ve .ics olarak dışa aktarır."
+entegrasyon: "Yerel dosya sistemi (sınav programı, ders konu dosyaları, PDF belgeler: pypdf) · SQLite takvim · ICS dosyası dışa aktarma"
+model: groq/openai/gpt-oss-120b
+fallback:
+  - gemini/gemini-3.5-flash-lite
+  - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+tools: [sinav_programi, konu_dagilimi, bos_zamanlar, calisma_blogu_ekle, calisma_planini_listele, blok_kacirildi, sinavlari_takvime_isle, ics_disa_aktar, belgeleri_listele, pdf_oku]
+mcp: []
+skills: []
+needs_approval: []                       # yalnız EKLEME yapar; silme/taşıma takvim ajanında ve onaylı
+budget_usd_per_day: 0.05
+triggers:
+  - cron: "0 21 * * *"
+    gorev: "Yarının çalışma bloklarını ve 7 gün içindeki sınavları kısaca listele. Bugün kaçırılan blok varsa kalan günlere nasıl dağıtılacağını öner."
+ornekler:
+  - "MMY finali için takvimimdeki boşluklara konu ağırlığına göre çalışma planı yap"
+  - "Sınav takvimimi kontrol et, takvimde olmayan sınavları ekle"
+  - "Bugünkü çalışma bloğunu kaçırdım, kalan günlere dağıt"

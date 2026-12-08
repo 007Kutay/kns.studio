@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from office.ortak import mailler
 from office.tools import tool
 
 
@@ -39,10 +40,9 @@ def hatirlatici_tamamla(ctx, hatirlatici_id: int):
 
 @tool("Kullanıcının GÖNDERDİĞİ mailleri (tam metin) en yeniden eskiye döndürür. Söz takibi için.", {"limit": ("integer", "en fazla kaç mail")})
 def gonderilen_mailler(ctx, limit: int = 20):
-    mailler = [m for m in (ctx.json_oku("inbox.json") or [])
-               if m["klasor"] == "sent" and datetime.fromisoformat(m["tarih"]) <= ctx.now]
-    mailler.sort(key=lambda m: m["tarih"], reverse=True)
-    return {"gonderilenler": mailler[:limit]}
+    gonderilen = [m for m in mailler(ctx, "hepsi") if m["klasor"] == "sent"]
+    gonderilen.sort(key=lambda m: m["tarih"], reverse=True)
+    return {"gonderilenler": gonderilen[:limit]}
 
 
 @tool("Kullanıcının kalıcı bir tercihini kaydeder (tüm ajanlar buna uyar).", {"metin": ("string", "ör. 'Pazartesi sabah toplantı koyma'")}, required=["metin"])

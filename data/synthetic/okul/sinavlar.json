@@ -1,0 +1,10 @@
+{
+  "kaynak": "Okul öğrenci sistemi dışa aktarımı (sentetik). Bölüm duyurusu: m001",
+  "donem": "2026-2027 Güz",
+  "sinavlar": [
+    {"ders_kodu": "BLM301", "ders": "Veritabanı Sistemleri", "tur": "final", "baslangic": "2026-12-15T10:00:00+03:00", "bitis": "2026-12-15T12:00:00+03:00", "yer": "B201"},
+    {"ders_kodu": "MAT305", "ders": "Mühendislikte Matematiksel Yöntemler", "kisa_ad": "MMY", "tur": "final", "baslangic": "2026-12-16T10:00:00+03:00", "bitis": "2026-12-16T12:00:00+03:00", "yer": "C102"},
+    {"ders_kodu": "BLM303", "ders": "Algoritmalar", "tur": "final", "baslangic": "2026-12-17T13:00:00+03:00", "bitis": "2026-12-17T15:00:00+03:00", "yer": "A105"},
+    {"ders_kodu": "BLM307", "ders": "Yazılım Mühendisliği", "tur": "final", "baslangic": "2026-12-18T09:00:00+03:00", "bitis": "2026-12-18T11:00:00+03:00", "yer": "A203"}
+  ]
+}

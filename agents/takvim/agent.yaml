@@ -1,5 +1,6 @@
 name: takvim
-role: Takvimdeki etkinlikleri listeler, arar, çakışmaları bulur; etkinlik ekler. Taşıma ve silme insan onayıyla yapılır.
+role: "Takvimdeki etkinlikleri listeler, arar, çakışmaları bulur; etkinlik ekler. Taşıma ve silme insan onayıyla yapılır."
+entegrasyon: "SQLite takvim (ilk açılışta calendar.json'dan yüklenir) · ICS dışa aktarma ders ajanında"
 model: gemini/gemini-3.8-flash
 fallback:
   - groq/qwen/qwen3.8-27b
@@ -9,4 +10,12 @@ mcp: []                      # Task 03: Google Calendar / ICS
 skills: []
 needs_approval: [etkinlik_tasi, etkinlik_sil]
 budget_usd_per_day: 0.05
-triggers: []                 # Task 02: "toplantıya 30 dk kala brif"
+triggers:
+  - event: etkinlik_yaklasiyor
+    dakika: 30
+    turler: [toplanti, kariyer]
+    gorev: "30 dakika sonra şu etkinlik var: {olay}. Katılımcılar, yer ve hazırlık için kısa bir hatırlatma yaz."
+ornekler:
+  - "Salı günkü çakışmaları bul ve hangisinin kaydırılabileceğini öner"
+  - "Perşembe sprint planlamayı Cuma 14:00'e taşı"
+  - "Bu hafta boş akşamlarım hangileri?"

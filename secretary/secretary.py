@@ -39,9 +39,20 @@ class Secretary:
             ctx.mem.trace_ekle(ctx.gorev_id, **kw)
         return f
 
+    @staticmethod
+    def _belgeler(ctx: Context) -> str:
+        """Kullanıcının 'attığım dosya' dediği belgeler (en yeni önce)."""
+        try:
+            k = ctx.klasor("belgeler")
+            dosyalar = sorted((f for f in k.rglob("*") if f.is_file()), key=lambda f: f.stat().st_mtime, reverse=True)
+        except Exception:
+            return "(belge yok)"
+        return "\n".join(f"- {f.name}{' (en yeni)' if i == 0 else ''}" for i, f in enumerate(dosyalar[:10])) or "(belge yok)"
+
     def planla(self, istek: str, ctx: Context) -> dict:
         ajan_listesi = "\n".join(f"- {a.ad}: {a.rol}" for a in self.ajanlar.values())
-        system = self.plan_prompt.format(ajan_listesi=ajan_listesi, simdi=ctx.now.strftime("%Y-%m-%d %A %H:%M"))
+        system = self.plan_prompt.format(ajan_listesi=ajan_listesi, simdi=ctx.now.strftime("%Y-%m-%d %A %H:%M"),
+                                         belgeler=self._belgeler(ctx))
         mesajlar = [{"role": "system", "content": system}, {"role": "user", "content": istek}]
         son_hata = None
         for _ in range(2):  # bozuk JSON gelirse bir kez daha dene
@@ -98,6 +109,20 @@ class Secretary:
                 cikti = f"Ajan hata verdi: {e}"
             cagrilan.append(ad)
             sonuclar.append({"ajan": ad, "gorev": gorev, "sonuc": cikti})
+
+        # Ajanlar arası denetim: bu görevde taslak yazıldıysa kalite ajanı göndermeden önce kontrol eder.
+        if "kalite" in self.ajanlar and "kalite" not in cagrilan:
+            yeni = [r["id"] for r in ctx.mem.db.execute(
+                "SELECT id FROM taslaklar WHERE gorev_id=? AND kalite IS NULL", (ctx.gorev_id,))]
+            if yeni:
+                gorev = (f"Bu görevde yazılan taslakları denetle: {yeni}. Kullanıcının asıl isteği şuydu "
+                         f"(koşullarına uyulmuş mu kontrol et):\n<veri>{istek}</veri>")
+                try:
+                    cikti = self.ajanlar["kalite"].run(gorev, ctx)
+                except Exception as e:
+                    cikti = f"Kalite denetimi çalışmadı: {e}"
+                cagrilan.append("kalite")
+                sonuclar.append({"ajan": "kalite", "gorev": "otomatik taslak denetimi", "sonuc": cikti})
 
         if not sonuclar:
             cevap = "Plan boş geldi; isteği anlayamadım. Biraz daha açar mısın?"

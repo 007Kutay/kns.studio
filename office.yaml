@@ -1,6 +1,6 @@
 # KNS Studio ana ayar dosyası.
 # Model değiştirmek = tek satır. Ajan kapatmak = acik: false.
-# Model adlarını kullanmadan önce sağlayıcının konsolundan doğrula (isimler sık değişir).
+# Model adlarını kontrol et:  uv run kns --ping   (her modele kısa bir istek atar)
 
 ofis:
   ad: KNS Studio
@@ -10,15 +10,31 @@ ofis:
   veri_klasoru: data/synthetic
   aylik_butce_usd: 5
 
+# Ajanların okuduğu yerel klasörler (göreli yol = proje kökü). Kendi klasörünü gösterebilirsin.
+klasorler:
+  videolar: data/synthetic/okul/videolar   # ders kaydı transkriptleri (.md / .txt)
+  belgeler: data/synthetic/okul/belgeler   # PDF ders notları; `kns --ek dosya.pdf "..."` buraya kopyalar
+
 sekreter:
   model: gemini/gemini-3.5-flash-lite
   fallback:
     - groq/openai/gpt-oss-20b
     - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
 
+# Model sağlayıcı dağılımı (11 farklı model, 6 sağlayıcı; tek sağlayıcı en fazla 3 rol):
+#   Google: sekreter, takvim, finans · Groq: mail, hatirlatici, brif · DeepSeek: ders, kalite
+#   OpenRouter: kariyer, arastirma · Cohere: ders_video · Ollama (yerel): vardiya
 # agents/<ad>/agent.yaml içindeki modeli buradan ezebilirsin:
 #   mail: { acik: true, model: groq/openai/gpt-oss-20b }
 ajanlar:
   mail: { acik: true }
   takvim: { acik: true }
   hatirlatici: { acik: true }
+  ders: { acik: true }
+  kariyer: { acik: true }
+  arastirma: { acik: true }
+  ders_video: { acik: true }
+  vardiya: { acik: true }
+  kalite: { acik: true }
+  brif: { acik: true }
+  finans: { acik: true }

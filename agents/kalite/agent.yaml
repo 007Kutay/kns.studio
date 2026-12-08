@@ -1,0 +1,19 @@
+﻿name: kalite
+role: "Diğer ajanların yazdığı mail taslaklarını göndermeden önce denetler: kaynakta olmayan (uydurma) sayı ve tarih, yanlış ya da dış alıcı, hariç tutulması istenen kişi, bahsedilen ama olmayan ek, ton. Taslağı onaylar ya da gerekçesiyle reddeder; reddedilen taslak gönderilemez."
+entegrasyon: "SQLite taslaklar · posta kutusu (kaynak mail) · kişi listesi"
+model: cohere_chat/command-a-03-2025
+fallback:
+  - groq/openai/gpt-oss-20b
+  - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+tools: [taslaklari_getir, taslak_kontrol, kalite_karari]
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.03
+triggers:
+  - event: yeni_taslak
+    gorev: "Yeni taslak oluşturuldu: {olay}. taslak_kontrol ile denetle ve kalite_karari ile karar ver."
+ornekler:
+  - "Son taslağımı göndermeden önce kontrol et"
+  - "Bekleyen taslaklarda yanlış alıcı ya da uydurma sayı var mı?"
+  - "Murat'ın hariç tutulması gereken taslağı denetle"

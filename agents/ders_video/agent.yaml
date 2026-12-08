@@ -1,0 +1,20 @@
+name: ders_video
+role: "Ders kayıtlarının transkriptlerini (Pusula kayıtları ya da yerel Whisper çıktısı) okur; konu özeti, formüller, hocanın sınav ipuçları ve ödevleri çıkarır; özetleri ders notu klasörüne kaydeder. Yeni kayıt gelince kendiliğinden özetler."
+entegrasyon: "Yerel dosya sistemi: transkript klasörü izlenir (Pusula kaydı / Whisper çıktısı) · özetler ders notu klasörüne"
+model: cohere_chat/command-a-03-2025      # uzun metin özetleme; `kns --ping` ile doğrula
+fallback:
+  - gemini/gemini-3.5-flash-lite
+  - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+tools: [videolari_listele, transkript_oku, ozet_kaydet, ozetleri_listele]
+mcp: []
+skills: []
+needs_approval: []
+budget_usd_per_day: 0.05
+triggers:
+  - event: yeni_dosya
+    klasor: videolar
+    gorev: "Yeni ders kaydı geldi: {olay}. Transkripti oku; özet, formüller, sınav ipuçları ve ödevleri çıkar, ozet_kaydet ile kaydet."
+ornekler:
+  - "Son ders videolarını özetle"
+  - "MMY Laplace dersinde finale dair hoca ne söyledi?"
+  - "Veritabanı 9. hafta kaydından sınav ipuçlarını çıkar"

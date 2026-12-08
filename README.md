@@ -3,7 +3,7 @@
 **A local agent office: one secretary, ten specialists, zero servers.**
 You give one sentence to the secretary; it splits the task and routes it to specialist agents (mail, calendar, reminders, …), each running on a different model and provider. Everything runs on your machine.
 
-> Status: Week 6 work in progress. Currently: secretary + 3 agents (mail, takvim, hatirlatici) on synthetic data.
+> Status: Week 6 work in progress. Secretary + 11 specialist agents on synthetic data, proactive triggers, human approval, trace and budget.
 
 ## Quickstart (≤ 5 min)
 
@@ -39,11 +39,35 @@ shared layer: SQLite memory · task log · trace (model, tokens, seconds, $) · 
 - **Budget:** when the daily per-agent or monthly budget is spent, agents switch to local models.
 - **Agents are plugins:** add a folder under `agents/`, disable one with `acik: false` in `office.yaml`.
 
+## Agents
+
+| Agent | What it does | Default model (provider) | Proactive |
+|---|---|---|---|
+| `mail` | Searches/summarises personal, school and work inboxes; drafts replies; mark read; delete one-by-one with approval | gpt-oss-120b (Groq) | 08:00 daily triage |
+| `takvim` | Lists events, finds conflicts, adds/moves events (moves need approval) | Gemini 3.8 Flash (Google) | 30 min before meetings |
+| `hatirlatici` | Reminders, promises you made in sent mail, long-term preferences | qwen3.8-27b (Groq) | 09:00 daily |
+| `ders` | Reads PDF notes (topic summary, question difficulty, mini quiz); exam schedule + topic weights → spaced study plan, ICS export | deepseek-v4-pro (DeepSeek) | 21:00 tomorrow's plan |
+| `kariyer` | Matches job/internship listings to your profile, deadlines, missing documents; applies only with approval | Llama 3.3 70B :free (OpenRouter) | 09:00 deadline alerts |
+| `arastirma` | Web research with sources; free certified programs; flags single-source claims | Qwen3 235B :free (OpenRouter) | Monday 10:00 |
+| `ders_video` | Summarises lecture transcripts: formulas, exam hints, homework | Command A (Cohere) | New transcript in folder |
+| `vardiya` | Work shifts from work mail → calendar (approval), conflicts, shift swaps, weather before a shift (Open-Meteo) | qwen3 4B (Ollama, **local only**) | New shift mail |
+| `kalite` | Checks every draft before sending: unknown recipients, missing attachments, invented numbers | deepseek-flash (DeepSeek) | New draft (also automatic after every task) |
+| `brif` | One-page weekly "CEO briefing": priorities, risks, missed promises | gpt-oss-20b (Groq) | Monday 08:00 |
+| `finans` | Subscriptions, bills and statements from mail; totals computed in code; unused subscriptions | Gemini 3.5 Flash-Lite (Google) | 1st of month · renewal mail |
+
+11 distinct models across 6 providers; no provider has more than 3 of the 12 roles (25%). Every agent falls back to a free or local model. Agent cards: [`docs/agents/`](docs/agents/).
+
 ## Useful commands
 
 | Command | What it does |
 |---|---|
 | `uv run kns --durum` | Agents, their models, which keys are present |
+| `uv run kns --ping` | Sends a tiny request to every model: is the name right, does the key work |
+| `uv run kns --proaktif` | Proactive mode: agents act on schedules and events (Ctrl+C to stop) |
+| `uv run kns --proaktif --simule 2026-12-08T17:30` | Run one moment of the synthetic week (e.g. a new shift mail arrives) |
+| `uv run kns --bildirimler` | Latest proactive notifications |
+| `uv run kns --ek notes.pdf "summarise the exam topics"` | Give a task with an attached file |
+| `uv run kns --kartlar --calistir` | Regenerate agent cards with real example outputs |
 | `uv run kns --trace` | Last calls: agent, model, tokens, seconds, $ |
 | `uv run kns --onaysiz "…"` | Run a task and auto-deny every approval (for tests) |
 | `uv run pytest -q` | Mocked tests, no API key needed |
