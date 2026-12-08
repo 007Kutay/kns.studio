@@ -1,0 +1,24 @@
+# KNS Studio ana ayar dosyası.
+# Model değiştirmek = tek satır. Ajan kapatmak = acik: false.
+# Model adlarını kullanmadan önce sağlayıcının konsolundan doğrula (isimler sık değişir).
+
+ofis:
+  ad: KNS Studio
+  veri_modu: sentetik                    # sentetik: data/synthetic kullanılır
+  simdi: "2026-12-07T21:00:00+03:00"     # sentetik modda "şimdi" sabit (testler tekrarlanabilir olsun)
+  saat_dilimi: Europe/Istanbul
+  veri_klasoru: data/synthetic
+  aylik_butce_usd: 5
+
+sekreter:
+  model: gemini/gemini-3.5-flash-lite
+  fallback:
+    - groq/openai/gpt-oss-20b
+    - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
+
+# agents/<ad>/agent.yaml içindeki modeli buradan ezebilirsin:
+#   mail: { acik: true, model: groq/openai/gpt-oss-20b }
+ajanlar:
+  mail: { acik: true }
+  takvim: { acik: true }
+  hatirlatici: { acik: true }

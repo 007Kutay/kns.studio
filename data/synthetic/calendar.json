@@ -1,0 +1,27 @@
+{
+  "bugun": "2026-12-07",
+  "saat_dilimi": "Europe/Istanbul",
+  "etkinlikler": [
+    {"id": "e01", "baslik": "Veritabanı dersi", "baslangic": "2026-12-07T10:00:00+03:00", "bitis": "2026-12-07T12:00:00+03:00", "yer": "B201", "katilimcilar": [], "tur": "ders"},
+    {"id": "e02", "baslik": "Spor salonu", "baslangic": "2026-12-07T19:00:00+03:00", "bitis": "2026-12-07T20:00:00+03:00", "yer": "", "katilimcilar": [], "tur": "kisisel"},
+    {"id": "e03", "baslik": "Algoritmalar dersi", "baslangic": "2026-12-08T09:00:00+03:00", "bitis": "2026-12-08T11:00:00+03:00", "yer": "A105", "katilimcilar": [], "tur": "ders"},
+    {"id": "e04", "baslik": "Staj mülakatı (TeknoFirma)", "baslangic": "2026-12-08T14:00:00+03:00", "bitis": "2026-12-08T15:00:00+03:00", "yer": "https://toplanti.ornek.com/staj-4821", "katilimcilar": ["ali.ozturk@teknofirma.ornek.com"], "tur": "kariyer"},
+    {"id": "e05", "baslik": "Kulüp yönetim toplantısı", "baslangic": "2026-12-08T14:30:00+03:00", "bitis": "2026-12-08T15:30:00+03:00", "yer": "Kulüp odası", "katilimcilar": ["okan.polat@ornek.com"], "tur": "toplanti"},
+    {"id": "e06", "baslik": "Proje daily", "baslangic": "2026-12-09T10:00:00+03:00", "bitis": "2026-12-09T10:30:00+03:00", "yer": "Online", "katilimcilar": ["selin.arslan@ornek.com", "murat.demir@ornek.com", "ece.yildiz@ornek.com", "burak.sahin@ornek.com"], "tur": "toplanti"},
+    {"id": "e07", "baslik": "Mentör görüşmesi (Canan)", "baslangic": "2026-12-09T16:00:00+03:00", "bitis": "2026-12-09T17:00:00+03:00", "yer": "Online", "katilimcilar": ["canan.koc@mentor.ornek.com"], "tur": "kariyer"},
+    {"id": "e08", "baslik": "Sprint 4 planlama", "baslangic": "2026-12-10T11:00:00+03:00", "bitis": "2026-12-10T12:00:00+03:00", "yer": "Online", "katilimcilar": ["selin.arslan@ornek.com", "murat.demir@ornek.com", "ece.yildiz@ornek.com", "burak.sahin@ornek.com"], "tur": "toplanti"},
+    {"id": "e09", "baslik": "Veritabanı proje çalışması (Zeynep)", "baslangic": "2026-12-10T15:00:00+03:00", "bitis": "2026-12-10T17:00:00+03:00", "yer": "Kütüphane çalışma odası", "katilimcilar": ["zeynep.celik@ornek.com"], "tur": "ders"},
+    {"id": "e10", "baslik": "Algoritmalar lab", "baslangic": "2026-12-11T09:00:00+03:00", "bitis": "2026-12-11T11:00:00+03:00", "yer": "Lab 3", "katilimcilar": [], "tur": "ders"},
+    {"id": "e11", "baslik": "Kerem'in doğum günü yemeği", "baslangic": "2026-12-11T20:00:00+03:00", "bitis": "2026-12-11T23:00:00+03:00", "yer": "", "katilimcilar": ["kerem.aksoy@ornek.com"], "tur": "kisisel"},
+    {"id": "e12", "baslik": "Annemlerde öğle yemeği", "baslangic": "2026-12-12T13:00:00+03:00", "bitis": "2026-12-12T15:00:00+03:00", "yer": "", "katilimcilar": ["hulya.kaya@ornek.com"], "tur": "kisisel"},
+    {"id": "e13", "baslik": "Proje sunumu", "baslangic": "2026-12-13T19:00:00+03:00", "bitis": "2026-12-13T20:30:00+03:00", "yer": "Online", "katilimcilar": ["selin.arslan@ornek.com", "murat.demir@ornek.com", "ece.yildiz@ornek.com", "burak.sahin@ornek.com"], "tur": "toplanti"},
+    {"id": "e14", "baslik": "Veritabanı dersi", "baslangic": "2026-12-14T10:00:00+03:00", "bitis": "2026-12-14T12:00:00+03:00", "yer": "B201", "katilimcilar": [], "tur": "ders"},
+    {"id": "e15", "baslik": "Proje daily", "baslangic": "2026-12-15T10:00:00+03:00", "bitis": "2026-12-15T10:30:00+03:00", "yer": "Online", "katilimcilar": ["selin.arslan@ornek.com", "murat.demir@ornek.com", "ece.yildiz@ornek.com", "burak.sahin@ornek.com"], "tur": "toplanti"},
+    {"id": "e16", "baslik": "FİNAL: Veritabanı Sistemleri", "baslangic": "2026-12-15T10:00:00+03:00", "bitis": "2026-12-15T12:00:00+03:00", "yer": "B201", "katilimcilar": [], "tur": "sinav"},
+    {"id": "e17", "baslik": "Kulüp etkinlik hazırlığı", "baslangic": "2026-12-16T14:00:00+03:00", "bitis": "2026-12-16T15:00:00+03:00", "yer": "Kulüp odası", "katilimcilar": ["okan.polat@ornek.com"], "tur": "toplanti"},
+    {"id": "e18", "baslik": "Sprint review", "baslangic": "2026-12-17T13:30:00+03:00", "bitis": "2026-12-17T14:30:00+03:00", "yer": "Online", "katilimcilar": ["selin.arslan@ornek.com", "murat.demir@ornek.com", "ece.yildiz@ornek.com", "burak.sahin@ornek.com"], "tur": "toplanti"},
+    {"id": "e19", "baslik": "FİNAL: Algoritmalar", "baslangic": "2026-12-17T13:00:00+03:00", "bitis": "2026-12-17T15:00:00+03:00", "yer": "A105", "katilimcilar": [], "tur": "sinav"},
+    {"id": "e20", "baslik": "FİNAL: Yazılım Mühendisliği", "baslangic": "2026-12-18T09:00:00+03:00", "bitis": "2026-12-18T11:00:00+03:00", "yer": "A203", "katilimcilar": [], "tur": "sinav"}
+  ],
+  "hatirlaticilar": []
+}

@@ -1,0 +1,22 @@
+# Gizli anahtarlar
+.env
+.env.*
+!.env.example
+
+# Çalışma zamanı verisi
+memory/*.db
+memory/*.db-*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Editör / sistem
+.DS_Store
+.vscode/
+.idea/
