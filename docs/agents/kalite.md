@@ -4,8 +4,8 @@ Diğer ajanların yazdığı mail taslaklarını göndermeden önce denetler: ka
 
 ## Model
 
-- **Varsayılan:** `deepseek/deepseek-flash`
-- **Neden:** ucuz ve dikkatli denetim; `kns --ping` ile doğrula
+- **Varsayılan:** `cohere_chat/command-a-03-2025`
+- **Neden:** dikkatli denetim; ücretsiz deneme anahtarı
 - **Yedekler (sırayla):** `groq/openai/gpt-oss-20b`, `ollama_chat/qwen3:4b-instruct-2507-q4_K_M`
 
 ## Entegrasyon
@@ -19,6 +19,10 @@ SQLite taslaklar · posta kutusu (kaynak mail) · kişi listesi
 | `kalite_karari` | Taslak için kalite kararını kaydeder. Reddedilen taslak gönderilemez. | - |
 | `taslak_kontrol` | Bir taslakta otomatik kontrolleri çalıştırır: bilinmeyen/dış alıcı, olmayan ek, kaynakta geçmeyen sayılar, boş konu. | - |
 | `taslaklari_getir` | Denetlenecek taslakları getirir. | - |
+
+## Skills (gerektiğinde yüklenir)
+
+- [`mail-uslubu`](../../skills/mail-uslubu/SKILL.md): Kullanıcının mail üslubunu alıcıya göre uygular (hoca, işveren, ekip, arkadaş). Herhangi bir mail TASLAĞI yazmadan önce kullan.
 
 ## İzinler
 

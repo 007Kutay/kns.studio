@@ -1,6 +1,6 @@
 # Ajan kartı: `vardiya`
 
-İş mailindeki vardiya programlarını okur; vardiyaları takvime işler (onaylı); geçen haftanın vardiyalarını yeni haftaya kopyalar; vardiyaların ders, sınav ve kişisel etkinliklerle çakışmalarını ve vardiya takası tekliflerini değerlendirir. Yeni vardiya maili gelince kendiliğinden işler.
+İş mailindeki vardiya programlarını okur; vardiya saatlerini takvime işler/kapatır (onaylı); geçen haftanın vardiyalarını yeni haftaya kopyalar; vardiyaların ders, sınav ve kişisel etkinliklerle çakışmalarını ve vardiya takası tekliflerini değerlendirir. Yeni vardiya maili gelince kendiliğinden işler.
 
 ## Model
 
@@ -16,9 +16,11 @@
 
 | Tool | Ne yapar | Onay |
 |---|---|---|
+| `gecen_haftanin_vardiyalarini_tasi` | GEÇEN HAFTANIN vardiya programını iş mailinden okur, aynı gün ve saatleri hedef haftaya taşır, her vardiya için takvim çakışmalarını ve geçmişte kalıp kalmadığını KODLA hesaplar. 'Geçen haftaki gibi', 'aynı şekilde' isteklerinde ÖNCE bunu kullan. | - |
 | `hava_durumu` | Bir günün hava durumu tahminini verir (Open-Meteo). Trafik bilgisi YOK. | - |
 | `vardiya_cakismalari` | Önerilen vardiyaların takvimdeki etkinliklerle çakışıp çakışmadığını kontrol eder. | - |
 | `vardiya_mailleri` | İş mailindeki vardiyayla ilgili mailleri (tam metin) en yeniden eskiye döndürür. | - |
+| `vardiya_programini_oku` | Bir iş mailindeki vardiya programını ayrıştırır (tarih, saat) ve çakışmaları kontrol eder. | - |
 | `vardiyalari_listele` | Takvimdeki vardiyaları listeler. | - |
 | `vardiyalari_takvime_ekle` | Vardiyaları takvime ekler. İnsan onayı gerekir. Aynı saatte zaten vardiya varsa tekrar eklemez. | **evet** |
 

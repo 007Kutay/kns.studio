@@ -23,6 +23,15 @@ SQLite takvim, hatırlatıcı, başvuru, çalışma planı · posta kutuları ·
 | `hava_durumu` | Bir günün hava durumu tahmini (Open-Meteo). | - |
 | `okunmamis_mailler` | Okunmamış mailleri hesap bazında özetler (gövdenin başıyla). | - |
 
+## MCP
+
+- `git`: `git_log`
+
+## Skills (gerektiğinde yüklenir)
+
+- [`haftalik-brif`](../../skills/haftalik-brif/SKILL.md): Tek sayfalık haftalık "CEO brifingi" şablonu ve yazım kuralları. Haftalık ya da günlük brif, "bu hafta neler var", risk özeti isteklerinde kullan.
+- [`oncelik-puani`](../../skills/oncelik-puani/SKILL.md): Mailleri 0-100 arası öncelik puanıyla sıralar (kim, aciliyet, cevap bekleniyor mu, son tarih, şüphe). Mail özetleme, önceliklendirme ve "önemli olanlar hangileri" isteklerinde kullan.
+
 ## İzinler
 
 - İnsan onayı gereken eylemler: yok (yalnız geri alınabilir işlemler)

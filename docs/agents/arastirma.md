@@ -4,7 +4,7 @@ Bir soruyu alt sorulara bölüp webde arar; kaynaklı rapor yazar; ücretsiz ve 
 
 ## Model
 
-- **Varsayılan:** `openrouter/qwen/qwen3-235b-a22b:free`
+- **Varsayılan:** `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
 - **Neden:** ücretsiz; `kns --ping` ile doğrula
 - **Yedekler (sırayla):** `gemini/gemini-3.5-flash-lite`, `groq/openai/gpt-oss-120b`
 
@@ -21,6 +21,10 @@ Gerçek web araması (ddgs, anahtarsız) · web sayfası okuma (httpx) · raporl
 | `takip_konusu_ekle` | Bir konuyu haftalık takip listesine ekler. | - |
 | `web_ara` | Webde arama yapar; başlık, url ve kısa özet döndürür. | - |
 | `web_sayfa_oku` | Bir web sayfasının metnini okur (kaynağı doğrulamak için). | - |
+
+## MCP
+
+- `fetch` (tüm tool'lar)
 
 ## İzinler
 

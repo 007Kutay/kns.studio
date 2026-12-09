@@ -24,6 +24,11 @@ Posta kutuları (sentetik: JSON; kişisel/okul/iş hesapları) · SQLite taslakl
 | `taslak_yaz` | Mail TASLAĞI kaydeder (göndermez). Alıcılar e-posta adresi olmalı. Kalite ajanı taslakları otomatik denetler. | - |
 | `taslaklari_listele` | Kayıtlı taslakları listeler (kalite denetimi sonucuyla). | - |
 
+## Skills (gerektiğinde yüklenir)
+
+- [`mail-uslubu`](../../skills/mail-uslubu/SKILL.md): Kullanıcının mail üslubunu alıcıya göre uygular (hoca, işveren, ekip, arkadaş). Herhangi bir mail TASLAĞI yazmadan önce kullan.
+- [`oncelik-puani`](../../skills/oncelik-puani/SKILL.md): Mailleri 0-100 arası öncelik puanıyla sıralar (kim, aciliyet, cevap bekleniyor mu, son tarih, şüphe). Mail özetleme, önceliklendirme ve "önemli olanlar hangileri" isteklerinde kullan.
+
 ## İzinler
 
 - İnsan onayı gereken eylemler: `mail_gonder`, `mail_sil`

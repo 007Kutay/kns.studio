@@ -4,7 +4,7 @@
 
 ## Model
 
-- **Varsayılan:** `openrouter/meta-llama/llama-3.3-70b-instruct:free`
+- **Varsayılan:** `openrouter/google/gemma-4-31b-it:free`
 - **Neden:** ücretsiz; `kns --ping` ile doğrula
 - **Yedekler (sırayla):** `gemini/gemini-3.5-flash-lite`, `ollama_chat/qwen3:4b-instruct-2507-q4_K_M`
 
@@ -23,6 +23,11 @@
 | `ilan_detay` | Tek bir ilanın tüm ayrıntısını döndürür. | - |
 | `profil_oku` | Kullanıcının kariyer profilini (beceriler, deneyim, belgeler, aradığı iş) döndürür. | - |
 | `web_sayfa_oku` | Bir web sayfasının (ör. gerçek ilan sayfası) metnini okur. | - |
+
+## MCP
+
+- `git`: `git_log`, `git_show`, `git_status`, `git_branch`, `git_remote`
+- `fetch` (tüm tool'lar)
 
 ## İzinler
 

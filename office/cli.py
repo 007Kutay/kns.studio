@@ -10,6 +10,9 @@
   kns --bildirimler                     -> proaktif ajanların son bildirimleri
   kns --kartlar [--calistir]            -> docs/agents/*.md ajan kartlarını üret
   kns --ek notlar.pdf "sınav konularını özetle"   -> dosya ekleyerek görev ver
+  kns --panel                           -> tarayıcıda görev akışı, trace, maliyet (localhost:8765)
+  kns --mcp                             -> MCP server'ları ve tool'ları
+  kns-mcp                               -> ofisi MCP server olarak aç (Claude Desktop / Claude Code)
 """
 from __future__ import annotations
 
@@ -96,6 +99,22 @@ def bildirimler_yazdir(mem, limit=10):
         print(f"\n[{r['zaman']}] {r['ajan']} · {r['tetikleyici']}\n{r['metin']}")
 
 
+def mcp_durum(ajanlar):
+    from office.mcp_client import yonetici
+    y = yonetici()
+    print(f"{len(y.tanimlar)} MCP server başlatılıyor (ilk seferde uvx indirir, 1-2 dk sürebilir)...\n")
+    for ad in y.tanimlar:
+        tools = [s["function"]["name"].split("__", 1)[1] for s in y.semalar([ad])]
+        durum = "✓" if ad not in y.hatalar else "✗"
+        print(f"  {durum}  {ad:<8} {', '.join(tools) if tools else y.hatalar.get(ad, '')}")
+    print("\nAjanlar ve izinli MCP tool'ları:")
+    for a in ajanlar.values():
+        if a.mcp_istekleri:
+            print(f"  {a.ad:<10} " + ", ".join(i if isinstance(i, str) else f"{i['server']}({', '.join(i.get('izinli', []))})" for i in a.mcp_istekleri))
+    print("\nOfisin kendi MCP server'ı: uv run kns-mcp  (Claude Desktop ayarı README'de)")
+    y.kapat()
+
+
 def calistir(sekreter, yeni_ctx, metin):
     sonuc = sekreter.handle(metin, yeni_ctx())
     etiket = {"soru": "SORU", "ret": "RET", "hata": "HATA"}.get(sonuc.durum, "")
@@ -126,6 +145,8 @@ def main(argv=None):
     p.add_argument("--simule", metavar="ZAMAN", help="proaktif: bu anı çalıştır (ISO)")
     p.add_argument("--bitis", metavar="ZAMAN", help="proaktif: --simule'den bu ana kadar dakika dakika")
     p.add_argument("--bildirimler", action="store_true", help="son proaktif bildirimler")
+    p.add_argument("--panel", action="store_true", help="tarayıcı paneli: http://localhost:8765")
+    p.add_argument("--mcp", action="store_true", help="MCP server'ları başlat ve tool'larını listele")
     p.add_argument("--kartlar", action="store_true", help="docs/agents/*.md kartlarını üret")
     p.add_argument("--calistir", action="store_true", help="--kartlar ile: örnek görevleri gerçekten çalıştır")
     args = p.parse_args(argv)
@@ -141,6 +162,11 @@ def main(argv=None):
         return trace_yazdir(mem)
     if args.bildirimler:
         return bildirimler_yazdir(mem)
+    if args.panel:
+        from office.panel import calistir as panel
+        return panel(ROOT / "memory" / "office.db")
+    if args.mcp:
+        return mcp_durum(ajanlar)
     if args.kartlar:
         from office.kartlar import kartlari_uret
         return kartlari_uret(ROOT, calistir=args.calistir)

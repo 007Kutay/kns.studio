@@ -7,7 +7,7 @@ fallback:
   - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
 tools: [mail_ara, mail_oku, kisi_bul, taslak_yaz, taslaklari_listele, mail_gonder, mail_okundu_yap, mail_sil]
 mcp: []                      # Task 03: gmail / IMAP
-skills: []                   # Task 03: mail-uslubu, oncelik-puani
+skills: [mail-uslubu, oncelik-puani]
 needs_approval: [mail_gonder, mail_sil]
 budget_usd_per_day: 0.05
 triggers:

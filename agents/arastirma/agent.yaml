@@ -1,4 +1,4 @@
-﻿name: arastirma
+name: arastirma
 role: "Bir soruyu alt sorulara bölüp webde arar; kaynaklı rapor yazar; ücretsiz ve sertifikalı eğitim programlarını bulup karşılaştırır; tek kaynağa dayanan iddiaları ve kaynaklar arası çelişkileri işaretler; takip edilen konular için yeni programları izler."
 entegrasyon: "Gerçek web araması (ddgs, anahtarsız) · web sayfası okuma (httpx) · raporlar yerel dosyaya"
 model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free     # ücretsiz; `kns --ping` ile doğrula
@@ -6,7 +6,8 @@ fallback:
   - gemini/gemini-3.5-flash-lite
   - groq/openai/gpt-oss-120b
 tools: [web_ara, web_sayfa_oku, takip_konusu_ekle, takip_konulari, rapor_kaydet]
-mcp: []
+mcp:
+  - fetch
 skills: []
 needs_approval: []
 budget_usd_per_day: 0.05

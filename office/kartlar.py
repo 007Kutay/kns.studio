@@ -46,6 +46,13 @@ def kart_yaz(ajan, root: Path, ornek_ciktilari: list[tuple[str, str, str]] | Non
     for ad, fn in ajan.tools.items():
         aciklama = fn._schema["function"]["description"].replace("|", "/")
         satirlar.append(f"| `{ad}` | {aciklama} | {'**evet**' if ad in ajan.onay_gerekenler else '-'} |")
+    if ajan.mcp_istekleri:
+        satirlar += ["", "## MCP", ""]
+        for i in ajan.mcp_istekleri:
+            satirlar.append(f"- `{i}` (tüm tool'lar)" if isinstance(i, str) else f"- `{i['server']}`: " + ", ".join(f"`{t}`" for t in i.get("izinli", [])))
+    if ajan.skills:
+        satirlar += ["", "## Skills (gerektiğinde yüklenir)", ""]
+        satirlar += [f"- [`{s['ad']}`](../../skills/{s['ad']}/SKILL.md): {s['aciklama']}" for s in ajan.skills]
     satirlar += ["", "## İzinler", ""]
     satirlar.append("- İnsan onayı gereken eylemler: " + (", ".join(f"`{x}`" for x in sorted(ajan.onay_gerekenler)) or "yok (yalnız geri alınabilir işlemler)"))
     if ajan.gunluk_butce is not None:

@@ -53,6 +53,9 @@ class Agent:
         self.ornekler: list[str] = cfg.get("ornekler", []) or []
         self.cfg = cfg
         self.klasor = klasor
+        self.mcp_istekleri: list = cfg.get("mcp", []) or []
+        from office.skills import katalog
+        self.skills: list[dict] = katalog(klasor.parent.parent, cfg.get("skills", []) or [])
         self.prompt: str = (klasor / "prompt.md").read_text(encoding="utf-8")
 
         self.tools: dict = {}
@@ -69,7 +72,11 @@ class Agent:
     def _system(self, ctx: Context) -> str:
         tercihler = ctx.mem.tercihler()
         t = ("- Kullanıcının kalıcı tercihleri (bunlara uy):\n" + "\n".join(f"  * {x}" for x in tercihler)) if tercihler else ""
-        return self.prompt + "\n" + ORTAK_KURALLAR.format(simdi=ctx.now.strftime("%Y-%m-%d %A %H:%M"), tercihler=t)
+        metin = self.prompt + "\n" + ORTAK_KURALLAR.format(simdi=ctx.now.strftime("%Y-%m-%d %A %H:%M"), tercihler=t)
+        if self.skills:
+            metin += ("\n## Yüklenebilir skill'ler\nGörev bunlardan birinin alanına giriyorsa ÖNCE skill_yukle ile talimatını al:\n"
+                      + "\n".join(f"- {s['ad']}: {s['aciklama']}" for s in self.skills) + "\n")
+        return metin
 
     def _butce_doldu(self, ctx: Context) -> bool:
         if self.sadece_yerel:
@@ -80,6 +87,18 @@ class Agent:
 
     def _tool_calistir(self, ctx: Context, ad: str, args: dict):
         ctx.olaylar.append({"ajan": self.ad, "tool": ad, "args": args})
+        if ad == "skill_yukle" and self.skills:
+            s = next((x for x in self.skills if x["ad"] == args.get("ad")), None)
+            if not s:
+                return {"hata": "böyle bir skill yok", "mevcut": [x["ad"] for x in self.skills]}
+            ctx.mem.trace_ekle(ctx.gorev_id, self.ad, olay="skill", detay={"skill": s["ad"]})
+            return {"skill": s["ad"], "talimat": s["govde"]}
+        if "__" in ad and self.mcp_istekleri:
+            if ad in self.onay_gerekenler and not ctx.onay_iste(self.ad, ad, args):
+                ctx.olaylar.append({"ajan": self.ad, "tool": ad, "onay": False})
+                return {"durum": "onay_verilmedi", "not": "Kullanıcı onay vermedi, eylem YAPILMADI."}
+            from office.mcp_client import yonetici
+            return yonetici().cagir(ad, args)
         if ad not in self.tools:
             return {"hata": f"böyle bir tool yok: {ad}"}
         if ad in self.onay_gerekenler:
@@ -99,7 +118,14 @@ class Agent:
             {"role": "system", "content": self._system(ctx)},
             {"role": "user", "content": gorev},
         ]
-        schemalar = [fn._schema for fn in self.tools.values()] or None
+        schemalar = [fn._schema for fn in self.tools.values()]
+        if self.skills:
+            from office.skills import SKILL_SEMASI
+            schemalar.append(SKILL_SEMASI)
+        if self.mcp_istekleri:
+            from office.mcp_client import yonetici
+            schemalar += yonetici().semalar(self.mcp_istekleri)
+        schemalar = schemalar or None
 
         def trace(**kw):
             ctx.mem.trace_ekle(ctx.gorev_id, **kw)

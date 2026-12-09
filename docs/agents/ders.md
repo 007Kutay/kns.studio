@@ -4,8 +4,8 @@ PDF ders notlarını ve soru belgelerini okur (konu özeti, soru zorluk etiketi,
 
 ## Model
 
-- **Varsayılan:** `deepseek/deepseek-v4-pro`
-- **Neden:** planlama ve akıl yürütme: ucuz ama güçlü
+- **Varsayılan:** `groq/openai/gpt-oss-120b`
+- **Neden:** planlama ve araç çağırma: hızlı ve ücretsiz
 - **Yedekler (sırayla):** `gemini/gemini-3.5-flash-lite`, `ollama_chat/qwen3:4b-instruct-2507-q4_K_M`
 
 ## Entegrasyon
@@ -26,6 +26,10 @@ Yerel dosya sistemi (sınav programı, ders konu dosyaları, PDF belgeler: pypdf
 | `pdf_oku` | Bir PDF (ya da .md/.txt) belgesinin metnini sayfa sayfa okur. Not: PDF'teki altı çizili/kalın biçim metne geçmez. | - |
 | `sinav_programi` | Sınav programını döndürür (okul sistemi dışa aktarımı). | - |
 | `sinavlari_takvime_isle` | Sınav programındaki sınavlardan takvimde OLMAYANLARI takvime ekler. | - |
+
+## Skills (gerektiğinde yüklenir)
+
+- [`sinav-calisma-plani`](../../skills/sinav-calisma-plani/SKILL.md): Sınav için aralıklı tekrar (spaced repetition) planı kurma kuralları ve konu ağırlığına göre süre dağıtımı. Çalışma planı, sınav hazırlığı, kaçırılan blokları yeniden dağıtma isteklerinde kullan.
 
 ## İzinler
 

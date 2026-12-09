@@ -6,8 +6,9 @@ fallback:
   - gemini/gemini-3.5-flash-lite
   - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
 tools: [hafta_ozeti, bekleyen_isler, gonderilen_sozler, okunmamis_mailler, brif_kaydet, hava_durumu]
-mcp: []
-skills: []
+mcp:
+  - {server: git, izinli: [git_log]}             # haftalık 'ne yaptım': projedeki commit'ler
+skills: [haftalik-brif, oncelik-puani]
 needs_approval: []
 budget_usd_per_day: 0.02
 triggers:

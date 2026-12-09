@@ -22,6 +22,10 @@ SQLite takvim (ilk açılışta calendar.json'dan yüklenir) · ICS dışa aktar
 | `etkinlik_sil` | Tek bir etkinliği SİLER. İnsan onayı gerekir. | **evet** |
 | `etkinlik_tasi` | Bir etkinliği yeni zamana TAŞIR. İnsan onayı gerekir. | **evet** |
 
+## MCP
+
+- `time`: `convert_time`
+
 ## İzinler
 
 - İnsan onayı gereken eylemler: `etkinlik_sil`, `etkinlik_tasi`

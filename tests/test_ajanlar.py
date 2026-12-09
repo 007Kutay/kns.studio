@@ -219,3 +219,67 @@ def test_vardiya_gecen_haftayi_tasi_kodla(ofis):
     c.now = datetime(2026, 12, 8, 18, 0, tzinfo=TR)
     yeni = T(ajanlar, "vardiya", "vardiya_programini_oku")(c, "i008")
     assert [v["gun"] for v in yeni["vardiyalar"]] == ["16.12 Çarşamba", "17.12 Perşembe", "20.12 Pazar"]
+
+
+def test_skills_gerektiginde_yuklenir(ofis):
+    mem, ajanlar, _, ctx = ofis
+    c = ctx()
+    mail = ajanlar["mail"]
+    assert [s["ad"] for s in mail.skills] == ["mail-uslubu", "oncelik-puani"]
+    sistem = mail._system(c)
+    assert "oncelik-puani:" in sistem and "| Ölçüt | Puan |" not in sistem          # gövde prompt'ta yok
+    r = mail._tool_calistir(c, "skill_yukle", {"ad": "oncelik-puani"})
+    assert "| Ölçüt | Puan |" in r["talimat"]                                       # istenince yüklendi
+    assert "hata" in mail._tool_calistir(c, "skill_yukle", {"ad": "yok-boyle"})
+    assert mem.db.execute("SELECT COUNT(*) FROM trace WHERE olay='skill'").fetchone()[0] == 1
+    from office.config import ROOT
+    from office.skills import skill_bul
+    for ad in ["mail-uslubu", "oncelik-puani", "haftalik-brif", "sinav-calisma-plani"]:
+        s = skill_bul(ROOT, ad)
+        assert s and s["ad"] == ad and len(s["aciklama"]) > 30 and "Neden ayrı bir skill?" in s["govde"]
+
+
+class _SahteOturum:
+    def __init__(self):
+        self.cagrilar = []
+
+    async def call_tool(self, ad, argumanlar):
+        from types import SimpleNamespace as NS
+        self.cagrilar.append((ad, argumanlar))
+        return NS(content=[NS(text=f"{ad} çalıştı")], is_error=False)
+
+
+def test_mcp_izinli_tool_ve_onay(ofis):
+    from types import SimpleNamespace as NS
+    import office.mcp_client as mc
+    _, ajanlar, _, ctx = ofis
+    y = mc.MCPYoneticisi({"git": {}}, ajanlar["kariyer"].klasor)
+    oturum = _SahteOturum()
+    y._oturumlar["git"] = oturum
+    y._araclar["git"] = [NS(name=n, description=n, input_schema={"type": "object", "properties": {}})
+                         for n in ["git_log", "git_commit", "git_reset"]]
+    eski, mc._YONETICI = mc._YONETICI, y
+    try:
+        sema = [s["function"]["name"] for s in y.semalar([{"server": "git", "izinli": ["git_log"]}])]
+        assert sema == ["git__git_log"]                                             # commit/reset ajana kapalı
+        a = ajanlar["kariyer"]
+        assert a._tool_calistir(ctx(), "git__git_log", {"repo_path": "."}) == {"sonuc": "git_log çalıştı"}
+        a.onay_gerekenler.add("git__git_log")
+        assert a._tool_calistir(ctx(), "git__git_log", {})["durum"] == "onay_verilmedi"
+        assert len(oturum.cagrilar) == 1
+        assert "açık değil" in y.cagir("yok__x", {})["hata"]
+    finally:
+        a.onay_gerekenler.discard("git__git_log")
+        mc._YONETICI = eski
+        y.kapat()
+
+
+def test_panel_sayfasi(ofis, tmp_path):
+    mem, *_ = ofis
+    from office.panel import sayfa
+    gid = mem.gorev_baslat("Selin'in son 3 mailini özetle")
+    mem.trace_ekle(gid, "mail", "groq/openai/gpt-oss-120b", 1200, 300, 0.8, 0.0021)
+    mem.gorev_bitir(gid, {"adimlar": [{"ajan": "mail"}]}, "özet", "bitti")
+    db = mem.db.execute("PRAGMA database_list").fetchone()["file"]
+    h = sayfa(db)
+    assert "Selin&#x27;in son 3 mailini özetle" in h and "$0.0021" in h and "gpt-oss-120b" in h

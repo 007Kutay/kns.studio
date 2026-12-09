@@ -6,7 +6,8 @@ fallback:
   - groq/qwen/qwen3.8-27b
   - ollama_chat/qwen3:4b-instruct-2507-q4_K_M
 tools: [etkinlik_listele, etkinlik_ara, cakismalari_bul, etkinlik_ekle, etkinlik_tasi, etkinlik_sil]
-mcp: []                      # Task 03: Google Calendar / ICS
+mcp:
+  - {server: time, izinli: [convert_time]}      # yalnız saat dilimi dönüşümü (sentetik 'şimdi' bozulmasın)
 skills: []
 needs_approval: [etkinlik_tasi, etkinlik_sil]
 budget_usd_per_day: 0.05
