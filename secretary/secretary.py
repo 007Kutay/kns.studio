@@ -27,11 +27,11 @@ class Sonuc:
 
 
 class Secretary:
-    def __init__(self, office_cfg: dict, ajanlar: dict[str, Agent]):
+    def __init__(self, office_cfg: dict, ajanlar: dict[str, Agent], prompt_dosyasi: str = "prompt.md"):
         s = office_cfg.get("sekreter", {})
         self.modeller = [s["model"]] + list(s.get("fallback", []))
         self.ajanlar = ajanlar
-        self.plan_prompt = (KLASOR / "prompt.md").read_text(encoding="utf-8")
+        self.plan_prompt = (KLASOR / prompt_dosyasi).read_text(encoding="utf-8")
         self.merge_prompt = (KLASOR / "merge_prompt.md").read_text(encoding="utf-8")
 
     def _trace(self, ctx: Context):

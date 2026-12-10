@@ -13,6 +13,9 @@
   kns --panel                           -> tarayıcıda görev akışı, trace, maliyet (localhost:8765)
   kns --mcp                             -> MCP server'ları ve tool'ları
   kns-mcp                               -> ofisi MCP server olarak aç (Claude Desktop / Claude Code)
+  kns --test yonlendirme                -> 301 görev × 3 model, sekreterin ajan seçimi
+  kns --test uctan                      -> mail + vardiya görevleri baştan sona
+  kns --rapor                           -> EVAL.md
 """
 from __future__ import annotations
 
@@ -145,6 +148,15 @@ def main(argv=None):
     p.add_argument("--simule", metavar="ZAMAN", help="proaktif: bu anı çalıştır (ISO)")
     p.add_argument("--bitis", metavar="ZAMAN", help="proaktif: --simule'den bu ana kadar dakika dakika")
     p.add_argument("--bildirimler", action="store_true", help="son proaktif bildirimler")
+    p.add_argument("--test", choices=["yonlendirme", "uctan"], help="stres testi (Task 05)")
+    p.add_argument("--modeller", help="--test yonlendirme: virgülle model listesi")
+    p.add_argument("--ajan-secimi", help="--test uctan: virgülle ajanlar (varsayılan mail,vardiya)")
+    p.add_argument("--surum", choices=["v1", "v2"], default="v2", help="--test yonlendirme: sekreter prompt sürümü")
+    p.add_argument("--tekrar-hata", action="store_true", help="--test yonlendirme: limit/bağlantı hatası olan satırları yeniden koş")
+    p.add_argument("--limit", type=int, help="--test: en fazla kaç görev")
+    p.add_argument("--tur", help="--test: yalnız bu tür (basit, karmasik, ...)")
+    p.add_argument("--rapor", action="store_true", help="EVAL.md üret")
+    p.add_argument("--etiketleri-isle", metavar="DOSYA", help="kontrol_sentetik.md etiketlerini tasks.jsonl'e işle")
     p.add_argument("--panel", action="store_true", help="tarayıcı paneli: http://localhost:8765")
     p.add_argument("--mcp", action="store_true", help="MCP server'ları başlat ve tool'larını listele")
     p.add_argument("--kartlar", action="store_true", help="docs/agents/*.md kartlarını üret")
@@ -162,6 +174,18 @@ def main(argv=None):
         return trace_yazdir(mem)
     if args.bildirimler:
         return bildirimler_yazdir(mem)
+    if args.test:
+        from office import degerlendir as d
+        if args.test == "yonlendirme":
+            return d.yonlendirme_testi(args.modeller.split(",") if args.modeller else None, args.limit, args.tur,
+                                       surum=args.surum, tekrar_hata=args.tekrar_hata)
+        return d.uctan_uca_testi(args.ajan_secimi.split(",") if args.ajan_secimi else None, args.limit, args.tur)
+    if args.rapor:
+        from office.degerlendir import rapor
+        return rapor()
+    if args.etiketleri_isle:
+        from office.degerlendir import etiketleri_isle
+        return etiketleri_isle(args.etiketleri_isle)
     if args.panel:
         from office.panel import calistir as panel
         return panel(ROOT / "memory" / "office.db")

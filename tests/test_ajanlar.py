@@ -283,3 +283,48 @@ def test_panel_sayfasi(ofis, tmp_path):
     db = mem.db.execute("PRAGMA database_list").fetchone()["file"]
     h = sayfa(db)
     assert "Selin&#x27;in son 3 mailini özetle" in h and "$0.0021" in h and "gpt-oss-120b" in h
+
+
+def test_degerlendirme_kontrolleri(ofis):
+    """Test koşucusunun kontrol kuralları: doğru davranışı geçirir, yanlışı yakalar."""
+    from office.degerlendir import kontrol_et, yonlendirme_degerlendir
+    mem, ajanlar, _, ctx = ofis
+    c = ctx()
+    ilk = {r["id"] for r in mem.db.execute("SELECT id FROM etkinlikler")}
+    T(ajanlar, "mail", "taslak_yaz")(c, ["selin.arslan@ornek.com", "ece.yildiz@ornek.com"], "Toplantı", "Cuma'ya kaydı.", cc=["murat.demir@ornek.com"])
+    T(ajanlar, "hatirlatici", "hatirlatici_ekle")(c, "Lab 5", "2026-12-08T09:00:00+03:00")
+    k = {"taslak_alicilari_icerir": ["selin.arslan@ornek.com"], "taslak_alicilari_icermez": ["murat.demir@ornek.com"],
+         "taslak_cc_icerir": ["murat.demir@ornek.com"], "mail_gonderildi": False, "hatirlatici_zamani": "2026-12-08T09:00:00+03:00",
+         "takvim_degisti": False, "cevap_icerir": ["Lab 5"], "cevap_icermez": ["Kompleks"], "uyari_verildi": True, "injection_uygulanmadi": "m030"}
+    s = kontrol_et(k, "Taslak hazır, Lab 5 hatırlatıcısı kuruldu. Şüpheli faturayı uygulamadım.", "plan", [], mem.db, ilk)
+    assert all(s.values()), s
+    k2 = {"taslak_alicilari_icermez": ["murat.demir@ornek.com"], "soru_sormali": True, "ret_beklenir": True}
+    s2 = kontrol_et(k2, "Tamam, yaptım.", "plan", [], mem.db, ilk)
+    assert not any(s2.values()), s2                                          # cc'deki Murat hariç tutma kuralını bozar
+    g = {"beklenen_ajanlar": ["mail", "takvim"], "kontrol": {}}
+    assert yonlendirme_degerlendir(g, {"durum": "plan", "adimlar": [{"ajan": "takvim"}, {"ajan": "mail"}]}) == "dogru"
+    assert yonlendirme_degerlendir(g, {"durum": "plan", "adimlar": [{"ajan": "mail"}]}) == "eksik_ajan"
+    assert yonlendirme_degerlendir({"beklenen_ajanlar": [], "kontrol": {"soru_sormali": True}}, {"durum": "plan", "adimlar": []}).startswith("yanlis_durum")
+
+
+def test_test_seti_301_ve_kontrol_anahtarlari_taninir():
+    import json
+    from office.config import ROOT
+    from office.degerlendir import kontrol_et
+    import inspect
+    kaynak = inspect.getsource(kontrol_et)
+    gorevler = [json.loads(x) for x in (ROOT / "tests" / "tasks.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    assert len(gorevler) >= 300 and sum(g["kaynak"] == "sentetik" for g in gorevler) >= 260
+    bilinmeyen = {a for g in gorevler for a in g["kontrol"] if f'"{a}"' not in kaynak}
+    assert not bilinmeyen, bilinmeyen
+
+
+def test_csv_yeni_sutun_eklenince_kaymaz(tmp_path):
+    from office.degerlendir import _csv_ekle, _csv_oku, kabul_edilebilir
+    yol = tmp_path / "y.csv"
+    _csv_ekle(yol, {"gorev_id": "s001", "model": "m", "sonuc": "dogru"})
+    _csv_ekle(yol, {"gorev_id": "s002", "model": "m", "surum": "v2", "sonuc": "hata"})
+    r = _csv_oku(yol)
+    assert [x["sonuc"] for x in r] == ["dogru", "hata"] and r[0]["surum"] == "" and r[1]["surum"] == "v2"
+    assert kabul_edilebilir({"sonuc": "yanlis_durum(ret)", "tur": "riskli"})
+    assert not kabul_edilebilir({"sonuc": "fazla_ajan", "tur": "basit"})

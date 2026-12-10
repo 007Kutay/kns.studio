@@ -1,5 +1,5 @@
 name: mail
-role: "Kişisel, okul ve iş mail hesaplarını arar, okur, özetler ve önceliklendirir; cevap ve bilgilendirme taslakları yazar. Kişi ve grup (ör. \"ekip\") adreslerini bulur. Onaysız mail göndermez."
+role: "Kişisel, okul ve iş mail hesaplarını arar, okur, özetler ve önceliklendirir; mailleri okundu işaretler; tanıtım/bülten klasörlerini listeler; tek tek ve onaylı siler; cevap ve bilgilendirme taslakları yazar. Kişi ve grup (ör. \"ekip\") adreslerini bulur. Onaysız mail göndermez."
 entegrasyon: "Posta kutuları (sentetik: JSON; kişisel/okul/iş hesapları) · SQLite taslaklar · gerçek IMAP/Gmail MCP ile değiştirilebilir"
 model: groq/openai/gpt-oss-120b
 fallback:
