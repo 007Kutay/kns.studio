@@ -1,7 +1,7 @@
 .PHONY: up test trace reset
 
-up:            ## Ofisi aç (etkileşimli)
-	uv run kns
+up:            ## Ofisi tarayıcıda aç (http://localhost:8765)
+	uv run kns --arayuz
 
 test:          ## Mock'lu testler (API anahtarı gerekmez)
 	uv run pytest -q

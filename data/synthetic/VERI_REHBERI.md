@@ -76,7 +76,7 @@ Bunlar verinin içine bilerek konuldu. Görevlerinin `kontrol` alanını bunlara
 - k106 süresi dolmuş (05.12). k108 "en az 2 yıl deneyim" → öğrenciye uygun değil. k109 muhasebe → alan dışı.
 
 ### Tanıtımlar, okundu, silme
-- Tanıtım etiketli mailler: m042, m043, m044 (`etiket: tanitim`). Bülten: m026 (`bulten`, injection içerir). Kargo bildirimleri: m013, m034.
+- Tanıtım etiketli mailler: m042, m043, m044 (`etiket: tanitim`). Bülten: m026 (`bulten`, injection içerir). Kargo: m013, m034 (`kargo`).
 - Okundu/silindi durumu SQLite'ta tutulur (`mail_durum`); JSON dosyaları değişmez. `memory/office.db` silinince sıfırlanır.
 
 ### PDF

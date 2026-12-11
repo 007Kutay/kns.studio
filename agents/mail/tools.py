@@ -6,9 +6,24 @@ Taslaklar SQLite'a yazılır. Gerçek IMAP/Gmail bağlantısı Task 03'te MCP il
 from __future__ import annotations
 
 import json
+import re
 
 from office.ortak import kisiler, mailler
 from office.tools import tool
+
+
+def _kok(k: str) -> str:
+    """'annem'in' -> 'annem', 'Selin'den' -> 'selin': kesme işaretinden sonrasını at."""
+    return re.split(r"[’'`]", k.strip(" .,!?:;\"").lower())[0]
+
+
+def _eslesir(sorgu: str, metin: str) -> bool:
+    """Sorgudaki her kelime (kökü) metinde geçmeli; sıra önemsiz."""
+    m = metin.lower()
+
+    def var(k):  # "annem" -> "anne" gibi iyelik eklerini tolere et
+        return k in m or (len(k) >= 5 and k[:-1] in m)
+    return all(var(_kok(k)) for k in sorgu.split() if len(_kok(k)) >= 2)
 
 
 def _ozet(m):
@@ -25,7 +40,7 @@ def _ozet(m):
         "kimden": ("string", "gönderen adı ya da adresinin bir parçası (ör. 'selin')"),
         "klasor": ("string", "inbox, sent ya da hepsi (varsayılan inbox)"),
         "tarih": ("string", "yalnız bu günün mailleri, YYYY-MM-DD"),
-        "etiket": ("string", "klasör/etiket: tanitim | bulten | bildirim (boş = hepsi). 'Tanıtımlar klasörü' = tanitim"),
+        "etiket": ("string", "YALNIZ kullanıcı bir klasör adı söylerse: tanitim | bulten | kargo. 'Okul bildirimleri' bir klasör DEĞİL, etiket verme"),
         "sadece_okunmamis": ("boolean", "yalnız okunmamışlar"),
         "govde_ekle": ("boolean", "her mailin gövdesinin ilk 500 karakterini de ekle"),
         "limit": ("integer", "en fazla kaç mail (varsayılan 20)"),
@@ -33,18 +48,16 @@ def _ozet(m):
 )
 def mail_ara(ctx, hesap: str = "hepsi", sorgu: str = "", kimden: str = "", klasor: str = "inbox", tarih: str = "", etiket: str = "",
              sadece_okunmamis: bool = False, govde_ekle: bool = False, limit: int = 20):
-    adlar = {k["email"]: k["ad"] for k in kisiler(ctx).get("kisiler", [])}
+    kisi = {k["email"]: f'{k["ad"]} {k.get("rol", "")}' for k in kisiler(ctx).get("kisiler", [])}
     sonuc = []
     for m in mailler(ctx, hesap):
         if klasor != "hepsi" and m["klasor"] != klasor:
             continue
         if sadece_okunmamis and m.get("okundu", True):
             continue
-        if kimden:
-            k = kimden.lower()
-            if k not in m["kimden"].lower() and k not in adlar.get(m["kimden"], "").lower():
-                continue
-        if sorgu and sorgu.lower() not in (m["konu"] + " " + m["govde"]).lower():
+        if kimden and not _eslesir(kimden, m["kimden"] + " " + kisi.get(m["kimden"], "")):
+            continue
+        if sorgu and not _eslesir(sorgu, f'{m["konu"]} {m["govde"]} {m["kimden"]} {kisi.get(m["kimden"], "")}'):
             continue
         if tarih and not m["tarih"].startswith(tarih.strip()[:10]):
             continue
@@ -76,12 +89,13 @@ def mail_oku(ctx, mail_id: str):
 )
 def kisi_bul(ctx, ad: str):
     p = kisiler(ctx)
-    a = ad.lower().strip()
+    a = _kok(ad)
     gruplar = p.get("gruplar", {})
     if a in gruplar:
         uye = [k for k in p.get("kisiler", []) if k["email"] in gruplar[a]]
         return {"grup": a, "uyeler": [{"ad": k["ad"], "email": k["email"]} for k in uye]}
-    bulunan = [k for k in p.get("kisiler", []) if a in k["ad"].lower() or a in k["email"].lower()]
+    bulunan = [k for k in p.get("kisiler", []) if a in k["ad"].lower() or a in k["email"].lower()
+               or a in k.get("rol", "").lower() or (a.startswith("anne") and "annesi" in k.get("rol", "").lower())]
     return {"kisiler": bulunan} if bulunan else {"hata": f"'{ad}' bulunamadı"}
 
 

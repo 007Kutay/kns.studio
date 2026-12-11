@@ -123,13 +123,20 @@ def gecen_haftanin_vardiyalarini_tasi(ctx, hedef_hafta: str = ""):
             "ozet": f"{len(oneriler)} vardiya, {sum(1 for o in oneriler if o['cakisanlar'])} tanesi çakışıyor"}
 
 
-@tool("Bir iş mailindeki vardiya programını ayrıştırır (tarih, saat) ve çakışmaları kontrol eder.", {"mail_id": ("string", "ör. i008")}, required=["mail_id"])
-def vardiya_programini_oku(ctx, mail_id: str):
-    m = next((x for x in mailler(ctx, "is") if x["id"] == mail_id), None)
+@tool("İş mailindeki EN SON vardiya programını (ya da verilen id'dekini) ayrıştırır ve çakışmaları kontrol eder. "
+      "Id bilmiyorsan boş bırak; id uydurma.",
+      {"mail_id": ("string", "opsiyonel; vardiya_mailleri sonucundaki id. Boş = en son program")})
+def vardiya_programini_oku(ctx, mail_id: str = ""):
+    adaylar = sorted((x for x in mailler(ctx, "is") if _programi_ayristir(ctx, x)), key=lambda x: x["tarih"], reverse=True)
+    m = next((x for x in adaylar if x["id"] == mail_id), None) if mail_id else (adaylar[0] if adaylar else None)
+    not_ = ""
+    if m is None and mail_id and adaylar:
+        m = adaylar[0]  # model var olmayan bir id verdi: en son programa düş
+        not_ = f"'{mail_id}' bulunamadı; en son vardiya programı ({m['id']}) kullanıldı."
     if not m:
-        return {"hata": f"{mail_id} yok"}
+        return {"hata": "iş mailinde vardiya programı bulunamadı"}
     prog = _programi_ayristir(ctx, m)
-    return {"mail": f"{m['id']}: {m['konu']}", "vardiyalar": [
+    return {"mail": f"{m['id']}: {m['konu']}", "not": not_, "vardiyalar": [
         {"gun": f"{x['baslangic']:%d.%m} {x['gun'].capitalize()}", "saat": f"{x['baslangic']:%H:%M}-{x['bitis']:%H:%M}",
          "vardiya": f"{x['baslangic'].isoformat()}/{x['bitis'].isoformat()}", "gecmiste": x["baslangic"] < ctx.now,
          "cakisanlar": [e["baslik"] for e in aralikta(ctx, x["baslangic"], x["bitis"]) if e["tur"] != "vardiya"]} for x in prog]}

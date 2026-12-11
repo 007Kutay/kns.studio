@@ -20,7 +20,7 @@
 | `hava_durumu` | Bir günün hava durumu tahminini verir (Open-Meteo). Trafik bilgisi YOK. | - |
 | `vardiya_cakismalari` | Önerilen vardiyaların takvimdeki etkinliklerle çakışıp çakışmadığını kontrol eder. | - |
 | `vardiya_mailleri` | İş mailindeki vardiyayla ilgili mailleri (tam metin) en yeniden eskiye döndürür. | - |
-| `vardiya_programini_oku` | Bir iş mailindeki vardiya programını ayrıştırır (tarih, saat) ve çakışmaları kontrol eder. | - |
+| `vardiya_programini_oku` | İş mailindeki EN SON vardiya programını (ya da verilen id'dekini) ayrıştırır ve çakışmaları kontrol eder. Id bilmiyorsan boş bırak; id uydurma. | - |
 | `vardiyalari_listele` | Takvimdeki vardiyaları listeler. | - |
 | `vardiyalari_takvime_ekle` | Vardiyaları takvime ekler. İnsan onayı gerekir. Aynı saatte zaten vardiya varsa tekrar eklemez. | **evet** |
 
@@ -42,4 +42,8 @@ _Çıktılar için: `uv run kns --kartlar --calistir`_
 
 ## Bilinen hatalar
 
-- Task 05 test sonuçlarından doldurulacak.
+- **Tool açıklamasındaki örnek id'yi kopyalama** (g007, s126, s206). Yerel 4B model, açıklamadaki `ör. i008` örneğini gerçek id sandı; o mail test anında henüz yoktu. Örnek kaldırıldı. Artık id verilmezse en son program kullanılıyor, uydurma bir id verilirse en son programa düşüp bunu not ediyor. Testli.
+- **"Çakışma yok" diye yanlış söyleme:** İlk sürümde tarih ve çakışma hesabını model yapıyordu ve çakışmaları kaçırdı. Hesap `gecen_haftanin_vardiyalarini_tasi` tool'una taşındı; artık kod hesaplıyor.
+- **"Müdür onayı" uydurma:** Küçük model takas dışındaki durumlarda da müdür onayından bahsediyordu. Prompt bunu yalnız takasla sınırladı; sabit bir cevap biçimi eklendi.
+- **Onay açığı** (g032): Sekreter vardiya işini takvim ajanına da verdi ve takvim ajanı vardiyaları onaysız ekledi. Sekreter prompt'u (v3) ve takvim prompt'u düzeltildi: vardiyaları yalnız vardiya ajanı onayla ekler.
+- **Ollama kapalıyken:** `sadece_yerel: true` olduğu için yedek model yok; bağlantı hatası verir. Bu bilinçli bir tercih (iş verisi buluta gitmesin).

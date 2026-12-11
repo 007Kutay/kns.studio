@@ -1,6 +1,6 @@
 # Ajan kartı: `mail`
 
-Kişisel, okul ve iş mail hesaplarını arar, okur, özetler ve önceliklendirir; cevap ve bilgilendirme taslakları yazar. Kişi ve grup (ör. "ekip") adreslerini bulur. Onaysız mail göndermez.
+Kişisel, okul ve iş mail hesaplarını arar, okur, özetler ve önceliklendirir; mailleri okundu işaretler; tanıtım/bülten klasörlerini listeler; tek tek ve onaylı siler; cevap ve bilgilendirme taslakları yazar. Kişi ve grup (ör. "ekip") adreslerini bulur. Onaysız mail göndermez.
 
 ## Model
 
@@ -48,4 +48,9 @@ _Çıktılar için: `uv run kns --kartlar --calistir`_
 
 ## Bilinen hatalar
 
-- Task 05 test sonuçlarından doldurulacak.
+- **"Ekibe yaz" denince alıcı soruyordu** (4 görev, s056, s060, s067, s072). "Ekip" grubunu `kisi_bul` ile kendisi bulabiliyordu. Prompt'a eklendi: grup ya da isim verilmişse alıcı sorma. Düzeltildi, yeniden ölçülecek.
+- **Taslağı kaydetmeden gösterme** (s059). Prompt'a "her zaman taslak_yaz ile kaydet" kuralı eklendi.
+- **Ekli kelimelerle arama** ("annem'in", "Selin'den") ve çok kelimeli aramalar ("Kerem doğum günü") sonuç vermiyordu (s009, s208). Arama artık kelime kelime yapılıyor, kesme işaretinden sonraki ekleri atıyor ve kişinin rolüne de bakıyor. Testli.
+- **"Okul bildirimleri"** ifadesi `bildirim` etiketiyle çakışıyordu (g006). Etiketin adı `kargo` yapıldı.
+- **Önceliklendirme:** İlk gerçek denemede bütün mailler "Yüksek" etiketlenmişti. `oncelik-puani` skill'i bunun için yazıldı.
+- **Tarih ve gün adı karışıklığı:** Model bir kez "Perşembe 14.12" yazdı (doğrusu 10.12) ve bir kez Ece'nin müsait olmadığı saati karıştırdı. Bunlar model hatası; kalite ajanı tarih ve gün tutarlılığını denetliyor.

@@ -48,4 +48,5 @@ _Çıktılar için: `uv run kns --kartlar --calistir`_
 
 ## Bilinen hatalar
 
-- Task 05 test sonuçlarından doldurulacak.
+- **Varsayılan model sürekli limitte:** `gemma-4-31b-it:free` (OpenRouter) üç gün boyunca `RateLimitError` verdi; her seferinde Gemini Flash-Lite yedeğine düşüyor. MODEL_GUIDE önerisi: varsayılanı cevap veren bir ücretsiz modele çevir.
+- **Gereksiz ret** (g035, v1): "1 gün kalanlara başvur" isteğini sekreter v1 reddetti. v2 kuralı: tek tek onaylanabilen işler reddedilmez.

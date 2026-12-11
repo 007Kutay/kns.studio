@@ -10,6 +10,7 @@
   kns --bildirimler                     -> proaktif ajanların son bildirimleri
   kns --kartlar [--calistir]            -> docs/agents/*.md ajan kartlarını üret
   kns --ek notlar.pdf "sınav konularını özetle"   -> dosya ekleyerek görev ver
+  kns --arayuz                          -> TARAYICI ARAYÜZÜ: görev ver, ajanları canlı izle, onayla (localhost:8765)
   kns --panel                           -> tarayıcıda görev akışı, trace, maliyet (localhost:8765)
   kns --mcp                             -> MCP server'ları ve tool'ları
   kns-mcp                               -> ofisi MCP server olarak aç (Claude Desktop / Claude Code)
@@ -151,12 +152,13 @@ def main(argv=None):
     p.add_argument("--test", choices=["yonlendirme", "uctan"], help="stres testi (Task 05)")
     p.add_argument("--modeller", help="--test yonlendirme: virgülle model listesi")
     p.add_argument("--ajan-secimi", help="--test uctan: virgülle ajanlar (varsayılan mail,vardiya)")
-    p.add_argument("--surum", choices=["v1", "v2"], default="v2", help="--test yonlendirme: sekreter prompt sürümü")
+    p.add_argument("--surum", choices=["v1", "v2", "v3"], default="v3", help="--test yonlendirme: sekreter prompt sürümü")
     p.add_argument("--tekrar-hata", action="store_true", help="--test yonlendirme: limit/bağlantı hatası olan satırları yeniden koş")
     p.add_argument("--limit", type=int, help="--test: en fazla kaç görev")
     p.add_argument("--tur", help="--test: yalnız bu tür (basit, karmasik, ...)")
     p.add_argument("--rapor", action="store_true", help="EVAL.md üret")
     p.add_argument("--etiketleri-isle", metavar="DOSYA", help="kontrol_sentetik.md etiketlerini tasks.jsonl'e işle")
+    p.add_argument("--arayuz", action="store_true", help="tarayıcı arayüzü: görev ver, canlı izle, onayla (localhost:8765)")
     p.add_argument("--panel", action="store_true", help="tarayıcı paneli: http://localhost:8765")
     p.add_argument("--mcp", action="store_true", help="MCP server'ları başlat ve tool'larını listele")
     p.add_argument("--kartlar", action="store_true", help="docs/agents/*.md kartlarını üret")
@@ -186,6 +188,9 @@ def main(argv=None):
     if args.etiketleri_isle:
         from office.degerlendir import etiketleri_isle
         return etiketleri_isle(args.etiketleri_isle)
+    if args.arayuz:
+        from office.arayuz import calistir as arayuz
+        return arayuz()
     if args.panel:
         from office.panel import calistir as panel
         return panel(ROOT / "memory" / "office.db")

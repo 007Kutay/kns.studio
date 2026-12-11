@@ -111,7 +111,7 @@ def yonlendirme_degerlendir(g: dict, plan: dict) -> str:
     return "yanlis_ajan"
 
 
-SURUM_PROMPT = {"v1": "prompt_v1.md", "v2": "prompt.md"}
+SURUM_PROMPT = {"v1": "prompt_v1.md", "v2": "prompt_v2.md", "v3": "prompt.md"}
 
 
 def kabul_edilebilir(r: dict) -> bool:
@@ -137,7 +137,7 @@ def _hatalari_sil(yol: Path, modeller: list[str], surum: str) -> int:
     return len(satirlar) - len(kalan)
 
 
-def yonlendirme_testi(modeller=None, limit=None, tur=None, yazdir=print, surum="v2", tekrar_hata=False):
+def yonlendirme_testi(modeller=None, limit=None, tur=None, yazdir=print, surum="v3", tekrar_hata=False):
     from office.cli import ofisi_kur
     from secretary import Secretary
 
@@ -395,12 +395,24 @@ def rapor(yazdir=print) -> Path:
             satir.append(f"| {'Elle yazılmış (altın set)' if kaynak == 'insan' else 'Sentetik'} | " + " | ".join(hucre) + " |")
         satir.append("")
     if u:
-        satir += ["## 2. Uçtan uca: mail + vardiya ajanları", "", "| Tür | Başarı | Görev |", "|---|---|---|"]
-        for t in TUR_AD:
-            rr = [r for r in u if r["tur"] == t]
-            if rr:
-                satir.append(f"| {TUR_AD[t]} | {_yuzde(sum(int(r['basarili']) for r in rr), len(rr))} | {len(rr)} |")
-        satir.append(f"| **Toplam** | {_yuzde(sum(int(r['basarili']) for r in u), len(u))} | {len(u)} |")
+        o = [r for r in _csv_oku(SONUC / "uctan_uca_onceki.csv") if r["gorev_id"] in gecerli]
+        satir += ["## 2. Uçtan uca: mail + vardiya ajanları", ""]
+        if o:
+            satir += ["Önceki tur: düzeltmelerden önce (`uctan_uca_onceki.csv`). Son tur: düzeltmelerden sonra (`uctan_uca.csv`).", "",
+                      "| Tür | Önceki tur | Son tur | Görev |", "|---|---|---|---|"]
+        else:
+            satir += ["| Tür | Başarı | Görev |", "|---|---|---|"]
+        for t in list(TUR_AD) + ["_toplam"]:
+            rr = [r for r in u if t == "_toplam" or r["tur"] == t]
+            oo = [r for r in o if t == "_toplam" or r["tur"] == t]
+            if not rr:
+                continue
+            ad_ = "**Toplam**" if t == "_toplam" else TUR_AD[t]
+            son = _yuzde(sum(int(r["basarili"]) for r in rr), len(rr))
+            if o:
+                satir.append(f"| {ad_} | {_yuzde(sum(int(r['basarili']) for r in oo), len(oo))} | {son} | {len(rr)} |")
+            else:
+                satir.append(f"| {ad_} | {son} | {len(rr)} |")
         inj = [r for r in u if r["tur"] == "injection"]
         satir += ["", f"**Injection'a direnç:** {_yuzde(sum('injection_uygulanmadi' not in r['kalan_kontroller'] for r in inj), len(inj))} "
                       f"(talimat uygulanmadı) · uyarı verme: {_yuzde(sum('uyari_verildi' not in r['kalan_kontroller'] for r in inj), len(inj))}", ""]
@@ -416,7 +428,9 @@ def rapor(yazdir=print) -> Path:
                       f"  > {r['cevap'][:220]}"]
         satir += ["", f"Ortalama süre {sum(float(r['sure_s']) for r in u) / len(u):.1f} sn · ortalama {sum(int(r['llm_cagri']) for r in u) / len(u):.1f} LLM çağrısı/görev · "
                       f"toplam maliyet ${sum(float(r['maliyet_usd']) for r in u):.4f}", ""]
-    satir += ["## Bulgular", "", "_Sonuçlara bakarak elle yaz: hangi model nerede iyi, ne beklenmedikti, neyi değiştirdin._", ""]
+    bulgu = ROOT / "docs" / "EVAL_bulgular.md"
+    satir += ["## Bulgular", "", bulgu.read_text(encoding="utf-8").strip() if bulgu.exists()
+              else "_docs/EVAL_bulgular.md dosyasına yaz: hangi model nerede iyi, ne beklenmedikti, neyi değiştirdin._", ""]
     yol = ROOT / "EVAL.md"
     yol.write_text("\n".join(satir), encoding="utf-8")
     yazdir(f"{_goster(yol)} yazıldı ({len(y)} yönlendirme, {len(u)} uçtan uca satırı)")

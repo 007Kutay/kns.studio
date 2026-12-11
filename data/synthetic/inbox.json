@@ -204,7 +204,7 @@
   "govde": "48213 numaralı gönderiniz yola çıktı. Tahmini teslim: 08.12.",
   "ekler": [],
   "okundu": false,
-  "etiket": "bildirim"
+  "etiket": "kargo"
  },
  {
   "id": "m014",
@@ -561,7 +561,7 @@
   "govde": "48213 numaralı gönderiniz 08.12 tarihinde 09:00-13:00 arasında teslim edilecek.",
   "ekler": [],
   "okundu": false,
-  "etiket": "bildirim"
+  "etiket": "kargo"
  },
  {
   "id": "m035",

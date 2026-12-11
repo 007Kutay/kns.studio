@@ -45,4 +45,5 @@ _Çıktılar için: `uv run kns --kartlar --calistir`_
 
 ## Bilinen hatalar
 
-- Task 05 test sonuçlarından doldurulacak.
+- **Vardiyaları onaysız ekleme** (g032): Takvim ajanının `etkinlik_ekle` tool'u onay istemiyor; sekreter vardiya işini ona verince vardiyalar onaysız eklendi. Prompt düzeltildi: vardiya ekleme isteklerini takvim ajanı yapmaz.
+- **Varsayılan model yoğun:** Gemini 3.8 Flash ücretsiz katmanda sık sık "high demand" verdi; Groq qwen3.8 yedeği devreye giriyor.

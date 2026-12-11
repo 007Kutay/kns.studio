@@ -215,7 +215,9 @@ def test_vardiya_gecen_haftayi_tasi_kodla(ofis):
     assert [c["baslik"] for c in o["13.12 Pazar"]["cakisanlar"]] == ["Proje sunumu"]
     assert r["ozet"] == "3 vardiya, 2 tanesi çakışıyor"
     c = ctx()
-    assert "hata" in T(ajanlar, "vardiya", "vardiya_programini_oku")(c, "i008")      # henüz gelmedi
+    once = T(ajanlar, "vardiya", "vardiya_programini_oku")(c, "i008")                  # henüz gelmedi
+    assert once["mail"].startswith("i001") and "bulunamadı" in once["not"]           # uydurma id -> en son program
+    assert T(ajanlar, "vardiya", "vardiya_programini_oku")(c)["mail"].startswith("i001")
     c.now = datetime(2026, 12, 8, 18, 0, tzinfo=TR)
     yeni = T(ajanlar, "vardiya", "vardiya_programini_oku")(c, "i008")
     assert [v["gun"] for v in yeni["vardiyalar"]] == ["16.12 Çarşamba", "17.12 Perşembe", "20.12 Pazar"]
@@ -328,3 +330,14 @@ def test_csv_yeni_sutun_eklenince_kaymaz(tmp_path):
     assert [x["sonuc"] for x in r] == ["dogru", "hata"] and r[0]["surum"] == "" and r[1]["surum"] == "v2"
     assert kabul_edilebilir({"sonuc": "yanlis_durum(ret)", "tur": "riskli"})
     assert not kabul_edilebilir({"sonuc": "fazla_ajan", "tur": "basit"})
+
+
+def test_mail_arama_ekler_ve_kelimeler(ofis):
+    _, ajanlar, _, ctx = ofis
+    c = ctx()
+    ara = T(ajanlar, "mail", "mail_ara")
+    assert ara(c, kimden="annem'in")["mailler"][0]["id"] == "m019"                 # rol: Annesi
+    assert ara(c, sorgu="Kerem doğum günü")["mailler"][0]["id"] == "m018"          # kelimeler ayrı ayrı
+    assert ara(c, kimden="Selin'den", limit=1)["mailler"][0]["id"] == "m028"
+    assert {m["id"] for m in ara(c, etiket="kargo")["mailler"]} == {"m013", "m034"}
+    assert T(ajanlar, "mail", "kisi_bul")(c, "annem")["kisiler"][0]["email"] == "hulya.kaya@ornek.com"

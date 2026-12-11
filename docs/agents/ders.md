@@ -50,4 +50,6 @@ _Çıktılar için: `uv run kns --kartlar --calistir`_
 
 ## Bilinen hatalar
 
-- Task 05 test sonuçlarından doldurulacak.
+- **Kapsam dışı konunun adını anma:** "Haricindeki konulara değinme" denince Laplace ve Fourier'yi doğru özetledi, ama sonuna "Kompleks sayılar finalde çıkmayacak" notunu ekledi. Prompt'ta kural var; model buna her zaman uymuyor (model hatası).
+- **PDF biçimi:** Altı çizili ya da kalın yerler PDF metnine geçmiyor. Ajan "Dikkat" ve "Not" cümlelerini ayrıca belirterek bunu telafi ediyor.
+- **Yanlış ajana gitme** (s214): "lab 5 ne zman teslim" sorusu ders ajanına gitti, oysa cevap okul mailinde (m023). Bu bir yönlendirme hatası.

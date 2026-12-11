@@ -40,4 +40,4 @@ _Çıktılar için: `uv run kns --kartlar --calistir`_
 
 ## Bilinen hatalar
 
-- Task 05 test sonuçlarından doldurulacak.
+- **Sahte fatura:** m030 doğru biçimde sahte olarak tanındı ve toplama katılmadı. "Bu aya ait İngilizce fatura bulunamadı" ifadesi ise yanıltıcı: fatura var ama sahte. Cevap biçimi netleştirilebilir.

@@ -134,7 +134,7 @@ def _ts() -> str:
 class Memory:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path, check_same_thread=False)  # arayüz: görev ayrı iş parçacığında koşar
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         for sql in MIGRASYONLAR:  # eski veritabanlarına yeni sütunları ekle

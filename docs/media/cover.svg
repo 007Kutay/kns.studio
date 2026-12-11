@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="KNS Studio: one sentence goes from you to the secretary, then to the mail, study and quality agents, and comes back as one answer">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11181C"/>
+      <stop offset="1" stop-color="#16272A"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity=".035"/>
+    </pattern>
+    <style>
+      .t{font-family:"Google Sans","Segoe UI",Helvetica,Arial,sans-serif}
+      .st{font-size:17px;font-weight:600;fill:#E6E9EC}
+      .sub{font-size:13px;fill:#8FA3A8}
+    </style>
+  </defs>
+  <rect width="1280" height="420" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="18" fill="url(#grid)"/>
+
+  <!-- logo + title -->
+  <rect x="64" y="58" width="56" height="56" rx="15" fill="#4CC2BF"/>
+  <text x="92" y="93" text-anchor="middle" class="t" font-size="18" font-weight="700" fill="#0B1F1F">KNS</text>
+  <text x="140" y="98" class="t" font-size="40" font-weight="600" fill="#F2F5F7">KNS Studio</text>
+  <text x="64" y="156" class="t" font-size="22" fill="#B7C3C8">One sentence in. A secretary splits it, specialists do the work,</text>
+  <text x="64" y="186" class="t" font-size="22" fill="#B7C3C8">and nothing irreversible happens without your approval.</text>
+
+  <!-- the sentence -->
+  <rect x="64" y="222" width="700" height="46" rx="23" fill="#1F2A2E" stroke="#2E3B40"/>
+  <text x="88" y="251" class="t" font-size="15" fill="#DDE4E7">“Make a study plan for the MMY final and tell the team, but not Murat.”</text>
+
+  <!-- route line -->
+  <line x1="96" y1="330" x2="1184" y2="330" stroke="#4CC2BF" stroke-width="4" stroke-linecap="round"/>
+  <g class="t">
+    <circle cx="96" cy="330" r="13" fill="#11181C" stroke="#4CC2BF" stroke-width="4"/>
+    <text x="96" y="366" text-anchor="middle" class="st">You</text>
+    <text x="96" y="386" text-anchor="middle" class="sub">one sentence</text>
+
+    <circle cx="314" cy="330" r="13" fill="#4CC2BF"/>
+    <text x="314" y="366" text-anchor="middle" class="st">Secretary</text>
+    <text x="314" y="386" text-anchor="middle" class="sub">plans · asks · refuses</text>
+
+    <circle cx="532" cy="330" r="13" fill="#4CC2BF"/>
+    <text x="532" y="366" text-anchor="middle" class="st">Mail</text>
+    <text x="532" y="386" text-anchor="middle" class="sub">finds the exam mail</text>
+
+    <circle cx="750" cy="330" r="13" fill="#4CC2BF"/>
+    <text x="750" y="366" text-anchor="middle" class="st">Study</text>
+    <text x="750" y="386" text-anchor="middle" class="sub">builds the plan</text>
+
+    <circle cx="968" cy="330" r="13" fill="#F2C230"/>
+    <circle cx="968" cy="330" r="22" fill="none" stroke="#F2C230" stroke-opacity=".35" stroke-width="5"/>
+    <text x="968" y="366" text-anchor="middle" class="st">Quality</text>
+    <text x="968" y="386" text-anchor="middle" class="sub">reviews the draft</text>
+
+    <circle cx="1184" cy="330" r="13" fill="#11181C" stroke="#4CC2BF" stroke-width="4"/>
+    <path d="M1177 330l5 5 9-10" fill="none" stroke="#4CC2BF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1184" y="366" text-anchor="middle" class="st">One answer</text>
+    <text x="1184" y="386" text-anchor="middle" class="sub">draft saved, not sent</text>
+  </g>
+
+  <!-- stats -->
+  <g class="t" font-size="14">
+    <rect x="840" y="58" width="376" height="164" rx="14" fill="#1B2427" stroke="#2A363A"/>
+    <text x="864" y="92" fill="#8FA3A8">Secretary + specialist agents</text><text x="1192" y="92" text-anchor="end" fill="#F2F5F7" font-weight="600">1 + 11</text>
+    <text x="864" y="122" fill="#8FA3A8">Models / providers</text><text x="1192" y="122" text-anchor="end" fill="#F2F5F7" font-weight="600">9 / 5</text>
+    <text x="864" y="152" fill="#8FA3A8">Prompt injections resisted</text><text x="1192" y="152" text-anchor="end" fill="#4CC2BF" font-weight="600">100%</text>
+    <text x="864" y="182" fill="#8FA3A8">Test tasks</text><text x="1192" y="182" text-anchor="end" fill="#F2F5F7" font-weight="600">301</text>
+    <text x="864" y="208" fill="#8FA3A8">Money spent</text><text x="1192" y="208" text-anchor="end" fill="#4CC2BF" font-weight="600">$0</text>
+  </g>
+</svg>
